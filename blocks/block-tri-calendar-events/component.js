@@ -12,6 +12,7 @@ import {
   toFaDigits,
   WEEKDAY_NAMES_FA
 } from './calendars.js'
+import { matchEventsByCalendar, parseEventsData } from './events.js'
 
 /**
  * An attribute that means "off" when it says so.
@@ -60,6 +61,13 @@ function sameDay(a, b) {
  * Optional existence checking asks the wiki's own REST API — the page-inclusion endpoint
  * `block-include` reads through — whether each event page is already written, and greys out the
  * ones that are not (`ثبت نشده`). A failed check never hides a link: the block fails open.
+ *
+ * Riding on the same links is the events panel: a site keeps its occasions — روز جهانی آب,
+ * عید فطر, the rest — as one JSON array on a single page (`dataPath`, `events-data` by default),
+ * and the block reads it once through the same inclusion endpoint. Each entry is dated in one
+ * calendar, so the panel lists, under that calendar's own heading, the occasions that fall on the
+ * selected day there. A dataset that is missing, locked or still being written shows nothing and
+ * costs the links nothing: the block fails open here too.
  */
 export class BlockTriCalendarEventsElement extends LitElement {
   /**
@@ -69,7 +77,7 @@ export class BlockTriCalendarEventsElement extends LitElement {
    */
   static definition = {
     block: 'tri-calendar-events',
-    version: '1.0.0',
+    version: '1.1.0',
     name: 'Tri-Calendar Events',
     description:
       'A Jalali, Gregorian and Hijri month calendar. Each day links to its reusable event pages in all three calendars.',
@@ -88,6 +96,13 @@ export class BlockTriCalendarEventsElement extends LitElement {
         label: 'Locale',
         hint: "The locale of the event pages, e.g. fa. The page being read's own locale when empty.",
         default: 'fa'
+      },
+      {
+        name: 'dataPath',
+        type: 'string',
+        label: 'Events Data Page',
+        hint: 'The page holding the events dataset as one JSON array in a code block, without a leading slash. Each entry is dated in one calendar; the panel lists the ones that fall on the selected day.',
+        default: 'events-data'
       },
       {
         name: 'checkExistence',
@@ -351,6 +366,107 @@ export class BlockTriCalendarEventsElement extends LitElement {
         font-weight: 400;
       }
 
+      .events {
+        margin-top: 12px;
+      }
+      .events-heading {
+        font-weight: 600;
+        font-size: 0.92em;
+      }
+      .events-group {
+        margin-top: 8px;
+      }
+      .events-group-title {
+        font-size: 0.8em;
+        font-weight: 600;
+        opacity: 0.75;
+      }
+      .events ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .event {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 6px;
+        padding: 8px 10px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        color: inherit;
+        text-decoration: none;
+      }
+      :host([dark]) .event {
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .event:hover {
+        border-color: var(--q-primary, #1976d2);
+        background: rgba(0, 0, 0, 0.04);
+      }
+      :host([dark]) .event:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .event-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .event-title {
+        font-weight: 600;
+      }
+      .event-meta {
+        font-size: 0.8em;
+        opacity: 0.65;
+      }
+      .event-side {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+      .badge {
+        --badge-hue: var(--q-primary, #1976d2);
+        font-size: 0.74em;
+        border: 1px solid color-mix(in srgb, var(--badge-hue) 45%, transparent);
+        background: color-mix(in srgb, var(--badge-hue) 10%, transparent);
+        color: var(--badge-hue);
+        border-radius: 999px;
+        padding: 1px 8px;
+        white-space: nowrap;
+      }
+      .badge.t-national {
+        --badge-hue: #1565c0;
+      }
+      .badge.t-religious {
+        --badge-hue: #2e7d32;
+      }
+      .badge.t-world {
+        --badge-hue: #6a1b9a;
+      }
+      .badge.t-provincial {
+        --badge-hue: #e65100;
+      }
+      :host([dark]) .badge {
+        color: color-mix(in srgb, var(--badge-hue) 55%, #ffffff);
+        background: color-mix(in srgb, var(--badge-hue) 20%, transparent);
+      }
+      .weight {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .weight i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--q-primary, #1976d2);
+      }
+      .weight i.off {
+        opacity: 0.22;
+      }
+
       .hint {
         margin-top: 10px;
         font-size: 0.78em;
@@ -374,6 +490,12 @@ export class BlockTriCalendarEventsElement extends LitElement {
       locale: { type: String },
 
       /**
+       * Path of the page holding the events dataset
+       * @type {string}
+       */
+      dataPath: { type: String },
+
+      /**
        * Whether each event page's existence is checked before its link is offered
        * @type {boolean}
        */
@@ -390,7 +512,8 @@ export class BlockTriCalendarEventsElement extends LitElement {
       _viewYear: { state: true },
       _viewMonth: { state: true },
       _selected: { state: true },
-      _existence: { state: true }
+      _existence: { state: true },
+      _events: { state: true }
     }
   }
 
@@ -398,6 +521,7 @@ export class BlockTriCalendarEventsElement extends LitElement {
     super()
     this.basePath = 'events'
     this.locale = 'fa'
+    this.dataPath = 'events-data'
     this.checkExistence = false
     this.openInNewTab = false
 
@@ -411,6 +535,9 @@ export class BlockTriCalendarEventsElement extends LitElement {
     this._existence = {}
     this._checkedKey = ''
     this._checkSeq = 0
+    this._events = []
+    this._eventsKey = ''
+    this._eventsSeq = 0
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
   }
@@ -499,6 +626,7 @@ export class BlockTriCalendarEventsElement extends LitElement {
 
   updated() {
     this._maybeCheck()
+    this._maybeLoadEvents()
   }
 
   /**
@@ -553,6 +681,136 @@ export class BlockTriCalendarEventsElement extends LitElement {
     } catch (err) {
       answer(err?.response?.status === 404 ? 'missing' : 'exists')
     }
+  }
+
+  /** The dataset page's path as the server stores it: no leading slash, `events-data` where none is set. */
+  _dataPath() {
+    return (
+      String(this.dataPath ?? '')
+        .trim()
+        .replace(/^\/+/, '')
+        .replace(/\/+$/, '') || 'events-data'
+    )
+  }
+
+  /**
+   * Read the events dataset once per page and locale, and again wherever either changes.
+   *
+   * Re-keyed the way the existence checks are, so a re-render never re-reads and a page being
+   * edited into shape is picked up next time the block is drawn in a new place. What the page
+   * answers is its stored render, whose code block carries the JSON as text (`events.js` reads
+   * it back and validates every entry). Every failure — no client, no such page, a locked page,
+   * text that is not a dataset yet — leaves the panel empty and the calendar untouched.
+   */
+  _maybeLoadEvents() {
+    const key = `${this._dataPath()}@${this._localeCode()}`
+    if (key === this._eventsKey) {
+      return
+    }
+    this._eventsKey = key
+    void this._loadEvents(++this._eventsSeq)
+  }
+
+  async _loadEvents(seq) {
+    const answer = (events) => {
+      if (seq === this._eventsSeq) {
+        this._events = events
+      }
+    }
+    const client = globalThis.API_CLIENT
+    const siteId = globalThis.WIKI_STATE?.site?.id
+    if (!client?.get || !siteId) {
+      answer([])
+      return
+    }
+    try {
+      const page = await client
+        .get(`sites/${siteId}/pages/include`, {
+          searchParams: { path: this._dataPath(), locale: this._localeCode() }
+        })
+        .json()
+      answer(page.isLocked ? [] : parseEventsData(page.render, this.basePath))
+    } catch (err) {
+      console.warn(`Could not read the events dataset at "${this._dataPath()}": ${err.message}`)
+      answer([])
+    }
+  }
+
+  /** An event page's address: its stated path under the locale prefix, or a stated web address as it stands. */
+  _eventHref(event) {
+    return /^https?:\/\//.test(event.path) ? event.path : `${this._localePrefix()}/${event.path}`
+  }
+
+  _typeClass(type) {
+    return (
+      {
+        'ملی': 't-national',
+        'مذهبی': 't-religious',
+        'جهانی': 't-world',
+        'استانی': 't-provincial'
+      }[type] ?? ''
+    )
+  }
+
+  /**
+   * The occasions that fall on the selected day, grouped by the calendar each is defined in:
+   * its title, when it occurs, the kind of occasion it is, how much it weighs, and a link to
+   * its own page.
+   */
+  _eventsSection() {
+    const groups = matchEventsByCalendar(this._events, this._selected)
+    if (groups.length < 1) {
+      return null
+    }
+    return html`
+      <div class="events">
+        <div class="events-heading">مناسبت‌های این روز</div>
+        ${groups.map(
+          (group) => html`
+            <div class="events-group">
+              <div class="events-group-title">${group.label}</div>
+              <ul>
+                ${group.events.map(
+                  (event) => html`
+                    <li>
+                      <a
+                        class="event"
+                        href=${this._eventHref(event)}
+                        target=${this.openInNewTab ? '_blank' : null}
+                        rel=${this.openInNewTab ? 'noopener' : null}
+                        @click=${this._navigate}>
+                        <span class="event-main">
+                          <span class="event-title">${event.title}</span>
+                          <span class="event-meta"
+                            >${event.occurrence} · تقویم ${group.label}</span
+                          >
+                        </span>
+                        <span class="event-side">
+                          ${event.type
+                            ? html`<span class="badge ${this._typeClass(event.type)}"
+                                >${event.type}</span
+                              >`
+                            : null}
+                          <span
+                            class="weight"
+                            role="img"
+                            aria-label=${`وزن ${toFaDigits(event.weight)} از ${toFaDigits(5)}`}>
+                            ${Array.from(
+                              { length: 5 },
+                              (_, i) => html`<i class=${i < event.weight ? '' : 'off'}></i>`
+                            )}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  `
+                )}
+              </ul>
+            </div>
+          `
+        )}
+      </div>
+    `
   }
 
   _weekdayLabels() {
@@ -696,6 +954,7 @@ export class BlockTriCalendarEventsElement extends LitElement {
                 )}
               </div>
               <div class="cards">${links.map((link) => this._card(link))}</div>
+              ${this._eventsSection()}
               <div class="hint">
                 هر صفحهٔ رویداد فقط با ماه و روز ساخته می‌شود و سال ندارد؛ یک بار نوشته می‌شود و هر
                 سال پیدا می‌شود.
