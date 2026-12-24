@@ -313,7 +313,7 @@ const router = useRouter()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // DATA
 
@@ -393,7 +393,8 @@ const editedLabel = computed(() => {
   const edited = Boolean(liveNoteStore.lastEditor)
   const at = edited ? liveNoteStore.updatedAt : liveNoteStore.createdAt
   const seconds = at ? Temporal.Instant.from(at).until(now.value).total('seconds') : 0
-  const when = seconds < JUST_NOW_SECONDS ? t('liveNote.justNow') : relativeDate(at)
+  const when =
+    seconds < JUST_NOW_SECONDS ? t('liveNote.justNow') : relativeDate(at, locale.value)
   const creator = liveNoteStore.creator?.name || t('liveNote.deletedUser')
   if (!edited) {
     return t('liveNote.created', { when, name: creator })

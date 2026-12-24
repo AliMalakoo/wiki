@@ -18,7 +18,7 @@
           <span v-else>{{ (openItem.authorName || '?').trim().charAt(0).toUpperCase() }}</span>
         </w-avatar>
         <div class="min-w-0 truncate text-body2 font-medium">{{ openItem.authorName }}</div>
-        <div class="shrink-0 text-caption text-grey-6">{{ relativeDate(openItem.createdAt) }}</div>
+        <div class="shrink-0 text-caption text-grey-6">{{ relativeDate(openItem.createdAt, locale) }}</div>
         <w-space />
         <w-btn
           flat
@@ -157,7 +157,7 @@ const userStore = useUserStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // DATA
 

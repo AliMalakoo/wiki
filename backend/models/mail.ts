@@ -410,7 +410,7 @@ function htmlShell(
     : ''
   return [
     '<!DOCTYPE html>',
-    `<html dir="${dir}"><body dir="${dir}" style="margin:0;padding:24px;background:#eceff1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">`,
+    `<html dir="${dir}"><body dir="${dir}" style="margin:0;padding:24px;background:#eceff1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Vazirmatn',Tahoma,Helvetica,Arial,sans-serif;">`,
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:6px;">',
     `<tr><td dir="${dir}" style="padding:32px;text-align:${align};">`,
     header,

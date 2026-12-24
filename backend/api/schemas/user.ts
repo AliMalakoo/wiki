@@ -111,6 +111,11 @@ export async function registerSchemas(app: FastifyInstance): Promise<void> {
         type: 'string',
         description: 'Empty string means the locale default.',
         enum: ['', '12h', '24h']
+      },
+      numberingSystem: {
+        type: 'string',
+        description: 'Empty string means the locale default.',
+        enum: ['', 'latn', 'arabext']
       }
     }
   })
@@ -168,6 +173,10 @@ export async function registerSchemas(app: FastifyInstance): Promise<void> {
         description: 'Empty string means the locale default.'
       },
       timeFormat: {
+        type: 'string',
+        description: 'Empty string means the locale default.'
+      },
+      numberingSystem: {
         type: 'string',
         description: 'Empty string means the locale default.'
       },
@@ -302,6 +311,11 @@ export async function registerSchemas(app: FastifyInstance): Promise<void> {
         type: 'string',
         description: 'Empty string means the locale default.',
         enum: ['', '12h', '24h']
+      },
+      numberingSystem: {
+        type: 'string',
+        description: 'Empty string means the locale default.',
+        enum: ['', 'latn', 'arabext']
       },
       appearance: {
         type: 'string',

@@ -163,6 +163,8 @@ export interface UserProfile {
   timezone: string
   dateFormat: string
   timeFormat: string
+  /** Which digits dates and numbers are written in: `latn`, `arabext`, or empty for the locale's own. */
+  numberingSystem: string
   appearance: string
   cvd: string
   /** Reduce motion whether or not the operating system asks for it. False follows the system. */
@@ -210,6 +212,7 @@ export interface UserProfilePatch {
   timezone?: string
   dateFormat?: string
   timeFormat?: string
+  numberingSystem?: string
   appearance?: string
   cvd?: string
   reduceMotion?: boolean
@@ -228,6 +231,7 @@ const profilePrefsKeys = [
   'timezone',
   'dateFormat',
   'timeFormat',
+  'numberingSystem',
   'appearance',
   'cvd',
   'reduceMotion',
@@ -766,6 +770,7 @@ class Users {
           timezone: WIKI.config.userDefaults?.timezone ?? '',
           dateFormat: WIKI.config.userDefaults?.dateFormat ?? '',
           timeFormat: WIKI.config.userDefaults?.timeFormat ?? '',
+          numberingSystem: WIKI.config.userDefaults?.numberingSystem ?? '',
           appearance: 'site',
           cvd: 'none',
           reduceMotion: false,
@@ -871,6 +876,7 @@ class Users {
       timezone: prefs.timezone ?? '',
       dateFormat: prefs.dateFormat ?? '',
       timeFormat: prefs.timeFormat ?? '',
+      numberingSystem: prefs.numberingSystem ?? '',
       appearance: prefs.appearance ?? 'site',
       cvd: prefs.cvd ?? 'none',
       reduceMotion: prefs.reduceMotion ?? false,
@@ -1994,6 +2000,7 @@ class Users {
           timezone: '',
           dateFormat: '',
           timeFormat: '',
+          numberingSystem: '',
           appearance: 'site',
           cvd: 'none',
           reduceMotion: false,
@@ -2015,6 +2022,7 @@ class Users {
           timezone: '',
           dateFormat: '',
           timeFormat: '',
+          numberingSystem: '',
           appearance: 'site',
           cvd: 'none',
           reduceMotion: false,
@@ -3338,6 +3346,7 @@ class Users {
       timezone: user.prefs?.timezone,
       dateFormat: user.prefs?.dateFormat,
       timeFormat: user.prefs?.timeFormat,
+      numberingSystem: user.prefs?.numberingSystem,
       appearance: user.prefs?.appearance,
       cvd: user.prefs?.cvd,
       reduceMotion: user.prefs?.reduceMotion,

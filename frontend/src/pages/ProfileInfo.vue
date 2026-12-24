@@ -186,6 +186,24 @@
     </w-item>
     <w-separator inset spaced="sm" />
     <w-item>
+      <blueprint-icon icon="pin-pad" />
+      <w-item-section>
+        <w-item-label>{{ t(`profile.numberingSystem`) }}</w-item-label>
+        <w-item-label caption>{{ t(`profile.numberingSystemHint`) }}</w-item-label>
+      </w-item-section>
+      <w-item-section>
+        <w-select
+          v-model="state.config.numberingSystem"
+          emit-value
+          map-options
+          dense
+          hide-bottom-space
+          :aria-label="t(`profile.numberingSystem`)"
+          :options="numberingSystems" />
+      </w-item-section>
+    </w-item>
+    <w-separator inset spaced="sm" />
+    <w-item>
       <blueprint-icon icon="light-on" />
       <w-item-section>
         <w-item-label>{{ t(`profile.appearance`) }}</w-item-label>
@@ -343,6 +361,7 @@ import { notify } from '@/composables/notify'
 
 import { apiErrorMessage } from '@/helpers/apiError'
 import { isValidHandle } from '@/helpers/handles'
+import { withNumbering } from '@/helpers/jalali'
 import { timezoneOptions } from '@/helpers/timezones'
 import { loading } from '@/composables/loading'
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
@@ -359,7 +378,7 @@ const userStore = useUserStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 
@@ -381,6 +400,7 @@ const state = reactive({
     timezone: '',
     dateFormat: '',
     timeFormat: '',
+    numberingSystem: '',
     appearance: 'site',
     cvd: 'none',
     reduceMotion: false,
@@ -422,6 +442,11 @@ const timeFormats = computed(() => [
   { value: '12h', label: t('admin.general.defaultTimeFormat12h') },
   { value: '24h', label: t('admin.general.defaultTimeFormat24h') }
 ])
+const numberingSystems = computed(() => [
+  { value: '', label: t('profile.numberingSystemLocale') },
+  { value: 'latn', label: t('profile.numberingSystemLatin') },
+  { value: 'arabext', label: t('profile.numberingSystemPersian') }
+])
 const appearances = computed(() => [
   { value: 'site', label: t('profile.appearanceDefault') },
   { value: 'light', label: t('profile.appearanceLight') },
@@ -459,7 +484,7 @@ const currentTime = computed(() => {
   try {
     return now.value
       .toZonedDateTimeISO(state.config.timezone || Temporal.Now.timeZoneId())
-      .toLocaleString(undefined, {
+      .toLocaleString(withNumbering(locale.value, state.config.numberingSystem), {
         ...timeFormatOptions(state.config.timeFormat),
         timeZoneName: 'short'
       })
@@ -502,6 +527,7 @@ function applyProfile(profile) {
   state.config.timezone = profile.timezone || ''
   state.config.dateFormat = profile.dateFormat || ''
   state.config.timeFormat = profile.timeFormat || ''
+  state.config.numberingSystem = profile.numberingSystem || ''
   state.config.appearance = profile.appearance || 'site'
   state.config.cvd = profile.cvd || 'none'
   state.config.reduceMotion = profile.reduceMotion ?? false
@@ -545,6 +571,7 @@ async function save() {
         timezone: state.config.timezone,
         dateFormat: state.config.dateFormat,
         timeFormat: state.config.timeFormat,
+        numberingSystem: state.config.numberingSystem,
         appearance: state.config.appearance,
         cvd: state.config.cvd,
         reduceMotion: state.config.reduceMotion,
@@ -567,6 +594,7 @@ async function save() {
       timezone: state.config.timezone,
       dateFormat: state.config.dateFormat,
       timeFormat: state.config.timeFormat,
+      numberingSystem: state.config.numberingSystem,
       appearance: state.config.appearance,
       cvd: state.config.cvd,
       reduceMotion: state.config.reduceMotion,

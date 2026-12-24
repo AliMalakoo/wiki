@@ -426,7 +426,7 @@ const siteStore = useSiteStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 
@@ -492,7 +492,7 @@ function humanizeDate(val) {
   if (!val) {
     return '---'
   }
-  return Temporal.Instant.from(val).toLocaleString(undefined, {
+  return Temporal.Instant.from(val).toLocaleString(locale.value, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',

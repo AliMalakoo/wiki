@@ -170,9 +170,12 @@ async function applyLocale(locale) {
     The document says what language it is in too, not just the strings in it. `index.html` ships
     `lang="en"` because that is all a static shell can say, and it stayed that way however the
     interface was switched -- so a French page announced itself as English to a screen reader, and to
-    anything else reading the document for its language.
+    anything else reading the document for its language. The direction goes with it: a right-to-left
+    interface whose document still runs left to right puts its scrollbars, fixed elements and
+    punctuation at the wrong end.
   */
   document.documentElement.lang = locale
+  document.documentElement.dir = siteStore.localeDir(locale)
 }
 
 // ACCESSIBILITY

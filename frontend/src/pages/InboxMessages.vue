@@ -107,7 +107,7 @@
                 <w-item-label caption class="wrap-anywhere">
                   <!-- -> Anchored on the date itself, or WTooltip climbs to the row's `.w-item` -->
                   <span data-tooltip-anchor>
-                    {{ relativeDate(entry.updatedAt) }}
+                    {{ relativeDate(entry.updatedAt, locale) }}
                     <w-tooltip>{{ userStore.formatDateTime(t, entry.updatedAt) }}</w-tooltip>
                   </span>
                   <template v-if="entry.count > 1">
@@ -223,7 +223,7 @@ const userStore = useUserStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 

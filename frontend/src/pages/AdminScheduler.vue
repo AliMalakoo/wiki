@@ -326,7 +326,7 @@
                   <i18n-t keypath="admin.scheduler.completedIn" tag="span">
                     <template #duration>
                       <strong>{{
-                        humanizeDuration(props.row.startedAt, props.row.completedAt)
+                        humanizeDuration(props.row.startedAt, props.row.completedAt, locale)
                       }}</strong>
                     </template>
                   </i18n-t>
@@ -438,7 +438,7 @@ const siteStore = useSiteStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 
@@ -510,7 +510,7 @@ const scheduledJobsHeaders = computed(() => [
     field: 'createdAt',
     name: 'created',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     label: t('admin.scheduler.updatedAt'),
@@ -518,7 +518,7 @@ const scheduledJobsHeaders = computed(() => [
     field: 'updatedAt',
     name: 'updated',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     align: 'center',
@@ -550,7 +550,7 @@ const upcomingJobsHeaders = computed(() => [
     field: 'waitUntil',
     name: 'waituntil',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     label: t('admin.scheduler.attempt'),
@@ -572,7 +572,7 @@ const upcomingJobsHeaders = computed(() => [
     field: 'createdAt',
     name: 'date',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     align: 'center',
@@ -625,7 +625,7 @@ const jobsHeaders = computed(() => [
     field: 'startedAt',
     name: 'date',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     align: 'center',
@@ -652,7 +652,7 @@ function humanizeDate(val) {
   if (!val) {
     return '---'
   }
-  return Temporal.Instant.from(val).toLocaleString(undefined, {
+  return Temporal.Instant.from(val).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

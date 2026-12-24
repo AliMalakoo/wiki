@@ -802,7 +802,7 @@ const route = useRoute()
 
 // I18N
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 
 // DATA
 
@@ -1362,7 +1362,7 @@ function humanizeDate(val) {
   if (!val) {
     return '---'
   }
-  return Temporal.Instant.from(val).toLocaleString(undefined, {
+  return Temporal.Instant.from(val).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

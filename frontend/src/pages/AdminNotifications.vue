@@ -177,7 +177,7 @@
                 <div v-if="state.status.oldestPendingEventAt" class="text-caption text-grey">
                   {{
                     t('admin.notifications.oldest', {
-                      date: relativeDate(state.status.oldestPendingEventAt)
+                      date: relativeDate(state.status.oldestPendingEventAt, locale)
                     })
                   }}
                 </div>
@@ -262,7 +262,7 @@ const siteStore = useSiteStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 

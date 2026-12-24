@@ -219,7 +219,7 @@ const router = useRouter()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const defaultPageIcon = DEFAULT_PAGE_ICON
 
@@ -290,7 +290,7 @@ function postLink(post) {
 
 /** A post's publication date, as a reader reads a date rather than as the column stores one. */
 function publishedOn(post) {
-  return Temporal.Instant.from(post.publishedAt).toLocaleString(undefined, {
+  return Temporal.Instant.from(post.publishedAt).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
@@ -303,7 +303,7 @@ function publishedOn(post) {
  * every reader west of Greenwich.
  */
 function monthLabel(year, month) {
-  return new Date(Date.UTC(year, month - 1, 15)).toLocaleString(undefined, {
+  return new Date(Date.UTC(year, month - 1, 15)).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     timeZone: 'UTC'

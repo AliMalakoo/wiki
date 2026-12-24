@@ -102,6 +102,7 @@ const PERSONAL_PROFILE_FIELDS = [
   'timezone',
   'dateFormat',
   'timeFormat',
+  'numberingSystem',
   'appearance',
   'cvd',
   'reduceMotion',
@@ -477,6 +478,7 @@ async function routes(app: FastifyInstance) {
           timezone: profile.timezone,
           dateFormat: profile.dateFormat,
           timeFormat: profile.timeFormat,
+          numberingSystem: profile.numberingSystem,
           appearance: profile.appearance,
           cvd: profile.cvd,
           reduceMotion: profile.reduceMotion,
@@ -1369,7 +1371,9 @@ async function routes(app: FastifyInstance) {
   /**
    * UPDATE USER DEFAULTS
    */
-  app.put<{ Body: { timezone?: string; dateFormat?: string; timeFormat?: string } }>(
+  app.put<{
+    Body: { timezone?: string; dateFormat?: string; timeFormat?: string; numberingSystem?: string }
+  }>(
     '/defaults',
     {
       config: {
@@ -1412,7 +1416,7 @@ async function routes(app: FastifyInstance) {
       }
 
       const patch: Record<string, any> = {}
-      for (const key of ['timezone', 'dateFormat', 'timeFormat'] as const) {
+      for (const key of ['timezone', 'dateFormat', 'timeFormat', 'numberingSystem'] as const) {
         if (req.body[key] !== undefined) {
           patch[key] = req.body[key]
         }

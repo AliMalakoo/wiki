@@ -458,7 +458,9 @@
                     :class="currentState.message ? `mt-1` : `mt-3`"
                     v-if="currentState.since">
                     {{
-                      t('admin.storage.stateLastRun', { date: relativeDate(currentState.since) })
+                      t('admin.storage.stateLastRun', {
+                        date: relativeDate(currentState.since, locale)
+                      })
                     }}
                   </w-item-label>
                 </w-item-section>

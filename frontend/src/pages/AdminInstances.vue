@@ -118,7 +118,7 @@ const siteStore = useSiteStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 
@@ -175,7 +175,7 @@ const instancesHeaders = computed(() => [
     field: 'dbFirstSeen',
     name: 'firstseen',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   },
   {
     label: t('admin.instances.lastSeen'),
@@ -183,7 +183,7 @@ const instancesHeaders = computed(() => [
     field: 'dbLastSeen',
     name: 'lastseen',
     sortable: true,
-    format: relativeDate
+    format: (value) => relativeDate(value, locale.value)
   }
 ])
 
@@ -197,7 +197,7 @@ function humanizeDate(val) {
   if (!val) {
     return '---'
   }
-  return Temporal.Instant.from(val).toLocaleString(undefined, {
+  return Temporal.Instant.from(val).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

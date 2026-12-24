@@ -33,6 +33,7 @@ declare module 'fastify' {
       timezone?: string
       dateFormat?: string
       timeFormat?: string
+      numberingSystem?: string
       appearance?: string
       cvd?: string
       reduceMotion?: boolean

@@ -204,7 +204,7 @@
             <template #body-cell-createdAt="props">
               <w-td :props="props">
                 <div>{{ userStore.formatDateTime(t, props.value) }}</div>
-                <small class="text-grey">{{ relativeDate(props.value) }}</small>
+                <small class="text-grey">{{ relativeDate(props.value, locale) }}</small>
               </w-td>
             </template>
             <template #body-cell-actions="props">
@@ -291,7 +291,7 @@ const userStore = useUserStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // CONSTANTS
 

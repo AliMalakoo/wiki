@@ -206,6 +206,7 @@ import HeaderNav from '@/components/HeaderNav.vue'
 import FooterNav from '@/components/FooterNav.vue'
 import MainOverlayDialog from '@/components/MainOverlayDialog.vue'
 import { apiErrorMessage } from '@/helpers/apiError'
+import { withNumbering } from '@/helpers/jalali'
 import { renderComment } from '@/renderers/comment'
 
 /** How many pages one tab fetches at a time. Load More asks for the next batch of the same size. */
@@ -232,7 +233,7 @@ const router = useRouter()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // DATA
 
@@ -325,7 +326,10 @@ const localTime = computed(() => {
   try {
     return now.value
       .toZonedDateTimeISO(state.profile.timezone)
-      .toLocaleString(undefined, timeFormatOptions(userStore.timeFormat))
+      .toLocaleString(
+        withNumbering(locale.value, userStore.numberingSystem),
+        timeFormatOptions(userStore.timeFormat)
+      )
   } catch {
     return null
   }

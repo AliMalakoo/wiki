@@ -17,6 +17,8 @@
 // Definitions
 // ----------------------------------------
 
+import { daysInJalaliMonth, gregorianOfJalali, isPersianCalendar, toLatinDigits } from './jalali.ts'
+
 export const FIELD_TYPES = [
   'text',
   'longText',
@@ -773,9 +775,13 @@ function numberSeparators(locale: string | undefined): { decimal: string; group:
   }
 }
 
-/** A number typed or pasted by somebody writing in `locale`: "1.234,5" in German is 1234.5. */
+/**
+ * A number typed or pasted by somebody writing in `locale`: "1.234,5" in German is 1234.5.
+ * Persian and Arabic digits are read as Latin ones first, so "۱۲۳۴" is 1234 whatever the
+ * keyboard was set to.
+ */
 export function parseNumber(text: string, locale?: string): number | null {
-  let cleaned = text.trim().replace(/[\s  ]/g, '')
+  let cleaned = toLatinDigits(text.trim()).replace(/[\s  ]/g, '')
   if (!cleaned) {
     return null
   }
@@ -823,14 +829,20 @@ function dateOrder(locale: string | undefined): ('day' | 'month' | 'year')[] {
  * A date typed or pasted by somebody writing in `locale`, as `YYYY-MM-DD`: ISO first, then the
  * locale's own numeric order ("22/11/2006" in British English, "11/22/2006" in American). Two-digit
  * years are taken as this century's.
+ *
+ * Persian and Arabic digits are read as Latin ones first. In a Persian-calendar locale the
+ * non-ISO forms are Jalali -- "1405/10/02" is the second of Dey 1405 -- and are converted to the
+ * Gregorian ISO the store holds; the ISO form itself stays Gregorian, being the interchange
+ * format. A two-digit Jalali year is taken as this century's (1400s).
  */
 export function parsePlainDate(text: string, locale?: string): string | null {
-  const trimmed = text.trim()
+  const trimmed = toLatinDigits(text.trim())
   if (!trimmed) {
     return null
   }
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(trimmed)
   let year: number, month: number, day: number
+  const jalali = !iso && isPersianCalendar(locale)
   if (iso) {
     year = Number(iso[1])
     month = Number(iso[2])
@@ -851,9 +863,15 @@ export function parsePlainDate(text: string, locale?: string): string | null {
       parts.month = Number(numbers[1])
       parts.day = Number(numbers[2])
     }
-    year = parts.year < 100 ? 2000 + parts.year : parts.year
+    year = parts.year < 100 ? (jalali ? 1400 + parts.year : 2000 + parts.year) : parts.year
     month = parts.month
     day = parts.day
+  }
+  if (jalali) {
+    if (month < 1 || month > 12 || day < 1 || day > daysInJalaliMonth(year, month, locale!)) {
+      return null
+    }
+    return new Date(gregorianOfJalali(year, month, day, locale!)).toISOString().slice(0, 10)
   }
   try {
     return Temporal.PlainDate.from({ year, month, day }, { overflow: 'reject' }).toString()

@@ -111,7 +111,9 @@
                       }}</em>
                       <span class="note-card-ago">{{
                         isNoteEdited(note)
-                          ? t('liveNote.history.edited', { when: relativeDate(note.updatedAt) })
+                          ? t('liveNote.history.edited', {
+                              when: relativeDate(note.updatedAt, locale)
+                            })
                           : t('liveNote.history.neverEdited')
                       }}</span>
                       <span class="note-card-visited">
@@ -158,7 +160,9 @@
                     <span v-if="entry.title" class="note-card-title">{{ entry.title }}</span>
                     <em v-else class="note-card-title is-untitled">{{ t('liveNote.untitled') }}</em>
                     <span class="note-card-ago">{{
-                      t('liveNote.history.visited', { when: relativeDate(entry.visitedAt) })
+                      t('liveNote.history.visited', {
+                        when: relativeDate(entry.visitedAt, locale)
+                      })
                     }}</span>
                     <span class="note-card-visited">
                       <w-icon name="la:clock" size="1.1em" />
@@ -258,7 +262,7 @@ const router = useRouter()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // LIVE NOTES
 

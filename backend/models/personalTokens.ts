@@ -342,6 +342,7 @@ class PersonalTokens {
         timezone: prefs.timezone,
         dateFormat: prefs.dateFormat,
         timeFormat: prefs.timeFormat,
+        numberingSystem: prefs.numberingSystem,
         appearance: prefs.appearance,
         cvd: prefs.cvd,
         reduceMotion: prefs.reduceMotion,

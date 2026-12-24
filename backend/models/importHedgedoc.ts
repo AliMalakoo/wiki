@@ -610,6 +610,7 @@ class HedgedocImport {
               timezone: WIKI.config.userDefaults?.timezone ?? '',
               dateFormat: WIKI.config.userDefaults?.dateFormat ?? '',
               timeFormat: WIKI.config.userDefaults?.timeFormat ?? '',
+              numberingSystem: WIKI.config.userDefaults?.numberingSystem ?? '',
               appearance: 'site',
               cvd: 'none',
               reduceMotion: false,

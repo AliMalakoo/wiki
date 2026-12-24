@@ -120,7 +120,7 @@ const route = useRoute()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // DATA
 
@@ -216,7 +216,7 @@ function archiveLink(year, month) {
  * UTC, and midnight on the first falls into the previous month for every reader west of Greenwich.
  */
 function monthName(month) {
-  return new Date(Date.UTC(2000, month - 1, 15)).toLocaleString(undefined, {
+  return new Date(Date.UTC(2000, month - 1, 15)).toLocaleString(locale.value, {
     month: 'long',
     timeZone: 'UTC'
   })

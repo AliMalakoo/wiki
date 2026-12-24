@@ -193,9 +193,10 @@ class Settings {
       {
         key: 'userDefaults',
         value: {
-          timezone: '',
+          timezone: 'Asia/Tehran',
           dateFormat: '',
-          timeFormat: ''
+          timeFormat: '',
+          numberingSystem: ''
         }
       }
     ])

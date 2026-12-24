@@ -119,7 +119,7 @@
                   keypath="admin.users.lastLoginAt"
                   tag="div">
                   <template #date>
-                    <strong>{{ relativeDate(props.row.lastLoginAt) }}</strong>
+                    <strong>{{ relativeDate(props.row.lastLoginAt, locale) }}</strong>
                   </template>
                 </i18n-t>
               </w-td>
@@ -209,7 +209,7 @@ const route = useRoute()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // META
 

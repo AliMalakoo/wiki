@@ -255,6 +255,28 @@
                 </w-item>
                 <w-separator class="my-2" inset />
                 <w-item>
+                  <blueprint-icon icon="pin-pad" />
+                  <w-item-section>
+                    <w-item-label>{{ t(`admin.users.numberingSystem`) }}</w-item-label>
+                    <w-item-label caption>{{ t(`admin.users.numberingSystemHint`) }}</w-item-label>
+                  </w-item-section>
+                  <w-item-section>
+                    <w-select
+                      v-model="state.user.prefs.numberingSystem"
+                      :disable="!canManage"
+                      emit-value
+                      map-options
+                      dense
+                      :aria-label="t(`admin.users.numberingSystem`)"
+                      :options="[
+                        { label: t('profile.numberingSystemLocale'), value: '' },
+                        { label: t('profile.numberingSystemLatin'), value: 'latn' },
+                        { label: t('profile.numberingSystemPersian'), value: 'arabext' }
+                      ]" />
+                  </w-item-section>
+                </w-item>
+                <w-separator class="my-2" inset />
+                <w-item>
                   <blueprint-icon icon="light-on" />
                   <w-item-section>
                     <w-item-label>{{ t(`admin.users.appearance`) }}</w-item-label>
@@ -861,7 +883,7 @@ const route = useRoute()
 
 // I18N
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 
 // DATA
 
@@ -1059,7 +1081,7 @@ function formattedDate(val) {
   if (!val) {
     return '---'
   }
-  return Temporal.Instant.from(val).toLocaleString(undefined, {
+  return Temporal.Instant.from(val).toLocaleString(locale.value, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

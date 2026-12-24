@@ -2,7 +2,9 @@ import { defineStore } from 'pinia'
 
 import { getAccessibleColor } from '@/helpers/accessibility'
 import { clearBufferForUser } from '@/helpers/editorBuffer'
+import { isPersianCalendar, jalaliOf, withNumbering } from '@/helpers/jalali'
 
+import { useCommonStore } from './common'
 import { useSiteStore } from './site'
 
 /** Where a guest's appearance is kept. Per browser, as the interface locale is (`stores/common.js`). */
@@ -26,29 +28,63 @@ function storedGuestAppearance() {
   }
 }
 
-const pad = (value) => String(value).padStart(2, '0')
-
 /**
  * Render the date part of a moment the way the user asked for it.
  *
  * The stored preference is one of a handful of explicit patterns, or an empty string meaning "whatever
  * this locale does" — which is the only case a formatter can be left to decide on its own.
+ *
+ * @param locale The interface's locale, so the locale's own calendar and digits are what a date is
+ *               written in — `fa-IR` gives the Persian calendar and Persian digits, not the
+ *               browser's.
  */
-function formatDatePart(zoned, dateFormat) {
+/** The number formatter for a locale, built once and kept. */
+const numberFormats = new Map()
+function numberFormatFor(locale) {
+  let format = numberFormats.get(locale)
+  if (!format) {
+    format = new Intl.NumberFormat(locale)
+    numberFormats.set(locale, format)
+  }
+  return format
+}
+
+function formatDatePart(zoned, dateFormat, locale, numberingSystem) {
+  /*
+    The explicit patterns name a day, a month and a year; in a Persian-calendar locale those are
+    Jalali ones, read off `Intl` because a ZonedDateTime's own fields are Gregorian. The numbers
+    are written in the locale's digits, so a pattern reads the same way the locale's own format
+    does.
+  */
+  const effectiveLocale = withNumbering(locale, numberingSystem)
+  let { year, month, day } = zoned
+  if (isPersianCalendar(effectiveLocale)) {
+    const jalali = jalaliOf(zoned.epochMilliseconds, effectiveLocale, zoned.timeZoneId)
+    year = jalali.year
+    month = jalali.month
+    day = jalali.day
+  }
+  const format = numberFormatFor(effectiveLocale)
+  const num = (n) => format.format(n)
+  const padNum = (n) => format.format(n).padStart(2, format.format(0))
   switch (dateFormat) {
     case 'DD/MM/YYYY':
-      return `${pad(zoned.day)}/${pad(zoned.month)}/${zoned.year}`
+      return `${padNum(day)}/${padNum(month)}/${num(year)}`
     case 'DD.MM.YYYY':
-      return `${pad(zoned.day)}.${pad(zoned.month)}.${zoned.year}`
+      return `${padNum(day)}.${padNum(month)}.${num(year)}`
     case 'MM/DD/YYYY':
-      return `${pad(zoned.month)}/${pad(zoned.day)}/${zoned.year}`
+      return `${padNum(month)}/${padNum(day)}/${num(year)}`
     case 'YYYY-MM-DD':
-      return `${zoned.year}-${pad(zoned.month)}-${pad(zoned.day)}`
+      return `${num(year)}-${padNum(month)}-${padNum(day)}`
     case 'YYYY/MM/DD':
-      return `${zoned.year}/${pad(zoned.month)}/${pad(zoned.day)}`
+      return `${num(year)}/${padNum(month)}/${padNum(day)}`
     default:
       // -> Numeric parts rather than `dateStyle: 'short'`, which abbreviates the year to two digits
-      return zoned.toLocaleString(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' })
+      return zoned.toLocaleString(effectiveLocale, {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric'
+      })
   }
 }
 
@@ -112,9 +148,11 @@ export function timeFormatOptions(timeFormat) {
 
 /**
  * Render the time part.
+ *
+ * @param locale The interface's locale — see `formatDatePart`.
  */
-function formatTimePart(zoned, timeFormat) {
-  return zoned.toLocaleString(undefined, timeFormatOptions(timeFormat))
+function formatTimePart(zoned, timeFormat, locale, numberingSystem) {
+  return zoned.toLocaleString(withNumbering(locale, numberingSystem), timeFormatOptions(timeFormat))
 }
 
 export const useUserStore = defineStore('user', {
@@ -137,6 +175,7 @@ export const useUserStore = defineStore('user', {
     timezone: '',
     dateFormat: '',
     timeFormat: '',
+    numberingSystem: '',
     // -> A guest's until `bootstrap` says otherwise, so a signed-out reader's theme is right from the start
     appearance: storedGuestAppearance(),
     cvd: 'none',
@@ -194,6 +233,7 @@ export const useUserStore = defineStore('user', {
         timezone: resp.timezone || '',
         dateFormat: resp.dateFormat || '',
         timeFormat: resp.timeFormat || '',
+        numberingSystem: resp.numberingSystem || '',
         appearance: resp.appearance || 'site',
         cvd: resp.cvd || 'none',
         reduceMotion: resp.reduceMotion ?? false,
@@ -237,6 +277,7 @@ export const useUserStore = defineStore('user', {
         timezone: '',
         dateFormat: '',
         timeFormat: '',
+        numberingSystem: '',
         // -> What this browser chose while signed out, which the session it is leaving never touched
         appearance: storedGuestAppearance(),
         cvd: 'none',
@@ -336,9 +377,10 @@ export const useUserStore = defineStore('user', {
         return ''
       }
       const zoned = toUserZone(date, this.timezone)
+      const locale = useCommonStore().locale
       return t('common.datetime', {
-        date: formatDatePart(zoned, this.dateFormat),
-        time: formatTimePart(zoned, this.timeFormat)
+        date: formatDatePart(zoned, this.dateFormat, locale, this.numberingSystem),
+        time: formatTimePart(zoned, this.timeFormat, locale, this.numberingSystem)
       })
     },
     /**
@@ -361,7 +403,12 @@ export const useUserStore = defineStore('user', {
       if (!date) {
         return ''
       }
-      return formatDatePart(toUserZone(date, this.timezone), this.dateFormat)
+      return formatDatePart(
+        toUserZone(date, this.timezone),
+        this.dateFormat,
+        useCommonStore().locale,
+        this.numberingSystem
+      )
     },
     /**
      * Format the TIME alone, in this user's 12h/24h choice and zone. The other half of `formatDate`,
@@ -372,7 +419,12 @@ export const useUserStore = defineStore('user', {
       if (!date) {
         return ''
       }
-      return formatTimePart(toUserZone(date, this.timezone), this.timeFormat)
+      return formatTimePart(
+        toUserZone(date, this.timezone),
+        this.timeFormat,
+        useCommonStore().locale,
+        this.numberingSystem
+      )
     }
   }
 })

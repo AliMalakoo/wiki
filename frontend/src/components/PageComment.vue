@@ -57,7 +57,7 @@
             -->
             <span class="page-comment-when text-caption text-grey-6">
               <time :datetime="comment.createdAt">
-                {{ relativeDate(comment.createdAt) }}
+                {{ relativeDate(comment.createdAt, locale) }}
                 <w-tooltip>{{ fullDate }}</w-tooltip>
               </time>
               <!-- -> Only when it is actually true of this comment, and without repeating the date: what
@@ -453,7 +453,7 @@ const userStore = useUserStore()
 
 // I18N
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // DATA
 

@@ -63,6 +63,23 @@
               :options="timeFormats" />
           </w-item-section>
         </w-item>
+        <w-separator class="my-2" inset />
+        <w-item>
+          <blueprint-icon icon="pin-pad" />
+          <w-item-section>
+            <w-item-label>{{t(`admin.general.defaultNumberingSystem`)}}</w-item-label>
+            <w-item-label caption>{{t(`admin.general.defaultNumberingSystemHint`)}}</w-item-label>
+          </w-item-section>
+          <w-item-section>
+            <w-select
+              v-model="state.numberingSystem"
+              emit-value
+              map-options
+              dense
+              :aria-label="t(`admin.general.defaultNumberingSystem`)"
+              :options="numberingSystems" />
+          </w-item-section>
+        </w-item>
       </w-list>
       <w-card-actions class="card-actions">
         <w-space />
@@ -103,7 +120,8 @@ const state = reactive({
   loading: 0,
   timezone: '',
   dateFormat: '',
-  timeFormat: ''
+  timeFormat: '',
+  numberingSystem: ''
 })
 
 const menuRef = ref(null)
@@ -128,6 +146,11 @@ const timeFormats = computed(() => [
   { value: '12h', label: t('admin.general.defaultTimeFormat12h') },
   { value: '24h', label: t('admin.general.defaultTimeFormat24h') }
 ])
+const numberingSystems = computed(() => [
+  { value: '', label: t('profile.numberingSystemLocale') },
+  { value: 'latn', label: t('profile.numberingSystemLatin') },
+  { value: 'arabext', label: t('profile.numberingSystemPersian') }
+])
 // -> Empty first: a new account follows the browser it is read in until its holder picks a zone
 const timezones = computed(() => timezoneOptions(t))
 
@@ -140,7 +163,8 @@ async function save() {
       json: {
         timezone: state.timezone,
         dateFormat: state.dateFormat,
-        timeFormat: state.timeFormat
+        timeFormat: state.timeFormat,
+        numberingSystem: state.numberingSystem
       }
     }).json()
     if (!resp?.ok) {
@@ -177,6 +201,7 @@ onMounted(async () => {
     state.timezone = resp?.timezone ?? ''
     state.dateFormat = resp?.dateFormat ?? ''
     state.timeFormat = resp?.timeFormat ?? ''
+    state.numberingSystem = resp?.numberingSystem ?? ''
   } catch (err) {
     notify({
       type: 'negative',

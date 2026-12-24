@@ -10,6 +10,10 @@
  * `Intl` rather than a formatting library: the browser already knows how the reader's locale words
  * "3 minutes ago" and "1h 4m 32s", which is what luxon's `toRelative()` and `Duration.toHuman()` were
  * here for.
+ *
+ * The locale is a parameter rather than the browser's own: the interface's language is what a date
+ * is read in, and a reader whose browser speaks another language must not see their wiki's dates
+ * written in it. Formatters are cached per locale, since they are built once and used for every row.
  */
 
 /*
@@ -25,7 +29,16 @@ const RELATIVE_UNITS = [
   ['second', 1]
 ]
 
-const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+/** The relative-time formatter for a locale, built once and kept. */
+const relativeTimeFormats = new Map()
+function relativeTimeFormatFor(locale) {
+  let format = relativeTimeFormats.get(locale)
+  if (!format) {
+    format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+    relativeTimeFormats.set(locale, format)
+  }
+  return format
+}
 
 /**
  * How long ago a moment was, or how far off it still is.
@@ -33,32 +46,44 @@ const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'au
  * Reads both ways on purpose: past for history, future for a job still waiting its turn.
  *
  * @param {string|null} value An ISO instant, as the API returns.
+ * @param {string} locale The interface's locale.
  * @returns {string} e.g. `3 minutes ago`, `in 2 days`, or `---` for nothing at all.
  */
-export function relativeDate(value) {
+export function relativeDate(value, locale) {
   if (!value) {
     return '---'
   }
   const seconds = Temporal.Instant.from(value).until(Temporal.Now.instant()).total('seconds')
   for (const [unit, secondsPerUnit] of RELATIVE_UNITS) {
     if (Math.abs(seconds) >= secondsPerUnit || unit === 'second') {
-      return relativeTimeFormat.format(-Math.round(seconds / secondsPerUnit), unit)
+      return relativeTimeFormatFor(locale).format(-Math.round(seconds / secondsPerUnit), unit)
     }
   }
 }
 
 /** Narrow, largest-first and skipping empty units — "1h 4m 32s", or "820ms" for a quick job. */
 const DURATION_UNITS = ['hour', 'minute', 'second', 'millisecond']
-const durationListFormat = new Intl.ListFormat(undefined, { style: 'narrow', type: 'unit' })
+
+/** The unit-list formatter for a locale, built once and kept. */
+const durationListFormats = new Map()
+function durationListFormatFor(locale) {
+  let format = durationListFormats.get(locale)
+  if (!format) {
+    format = new Intl.ListFormat(locale, { style: 'narrow', type: 'unit' })
+    durationListFormats.set(locale, format)
+  }
+  return format
+}
 
 /**
  * How long something took.
  *
  * @param {string|null} start An ISO instant.
  * @param {string|null} end An ISO instant.
+ * @param {string} locale The interface's locale.
  * @returns {string} e.g. `1h 4m 32s`, or `---` when either end is missing.
  */
-export function humanizeDuration(start, end) {
+export function humanizeDuration(start, end, locale) {
   if (!start || !end) {
     return '---'
   }
@@ -67,12 +92,12 @@ export function humanizeDuration(start, end) {
     smallestUnit: 'millisecond'
   })
   const parts = DURATION_UNITS.filter((unit) => dur[`${unit}s`] > 0).map((unit) =>
-    new Intl.NumberFormat(undefined, {
+    new Intl.NumberFormat(locale, {
       style: 'unit',
       unit,
       unitDisplay: 'narrow'
     }).format(dur[`${unit}s`])
   )
   // -> Something that took under a millisecond still has to render as something
-  return parts.length > 0 ? durationListFormat.format(parts) : '0ms'
+  return parts.length > 0 ? durationListFormatFor(locale).format(parts) : '0ms'
 }

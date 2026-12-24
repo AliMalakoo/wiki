@@ -437,7 +437,7 @@
                 <w-item-label caption>{{ lastLogin.email }}</w-item-label>
               </w-item-section>
               <w-item-section side>
-                <div class="text-caption">{{ relativeDate(lastLogin.lastLoginAt) }}</div>
+                <div class="text-caption">{{ relativeDate(lastLogin.lastLoginAt, locale) }}</div>
                 <!-- -> The exact moment, in the reader's own pattern and zone, behind the rough one -->
                 <w-tooltip anchor="center left" self="center right">
                   {{ userStore.formatDateTime(t, lastLogin.lastLoginAt) }}
@@ -472,7 +472,7 @@
                 <w-item-label caption>{{ newestUser.email }}</w-item-label>
               </w-item-section>
               <w-item-section side>
-                <div class="text-caption">{{ relativeDate(newestUser.createdAt) }}</div>
+                <div class="text-caption">{{ relativeDate(newestUser.createdAt, locale) }}</div>
                 <!-- -> The exact moment, in the reader's own pattern and zone, behind the rough one -->
                 <w-tooltip anchor="center left" self="center right">
                   {{ userStore.formatDateTime(t, newestUser.createdAt) }}
@@ -528,7 +528,7 @@
                 </w-item-label>
               </w-item-section>
               <w-item-section side class="text-right">
-                <div class="text-caption">{{ relativeDate(pg.updatedAt) }}</div>
+                <div class="text-caption">{{ relativeDate(pg.updatedAt, locale) }}</div>
                 <div class="text-caption text-grey">
                   {{ pg.authorName || t('admin.dashboard.recentPagesAuthorGone') }}
                 </div>
@@ -570,7 +570,7 @@
                 </w-item-label>
               </w-item-section>
               <w-item-section side class="text-right">
-                <div class="text-caption">{{ relativeDate(pg.createdAt) }}</div>
+                <div class="text-caption">{{ relativeDate(pg.createdAt, locale) }}</div>
                 <div class="text-caption text-grey">
                   {{ pg.creatorName || t('admin.dashboard.recentPagesAuthorGone') }}
                 </div>

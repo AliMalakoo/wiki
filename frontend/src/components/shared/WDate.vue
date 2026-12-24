@@ -9,11 +9,11 @@
         flat
         dense
         round
-        icon="mdi:chevron-left"
+        :icon="prevIcon"
         :aria-label="'Previous month'"
         @click="shiftMonth(-1)" />
       <div class="text-body2 font-medium">{{ monthLabel }}</div>
-      <w-btn flat dense round icon="mdi:chevron-right" :aria-label="'Next month'" @click="shiftMonth(1)" />
+      <w-btn flat dense round :icon="nextIcon" :aria-label="'Next month'" @click="shiftMonth(1)" />
     </div>
 
     <div class="grid grid-cols-7 gap-0.5" role="grid">
@@ -38,15 +38,36 @@
         :aria-pressed="String(isSelected(day))"
         :aria-label="labelFor(day)"
         @click="pick(day)">
-        {{ day }}
+        {{ dayText(day) }}
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import WBtn from './WBtn.vue'
+import {
+  daysInJalaliMonth,
+  firstDayOfWeek,
+  gregorianOfJalali,
+  isPersianCalendar,
+  jalaliOf,
+  withNumbering
+} from '@/helpers/jalali'
+import { useUserStore } from '@/stores/user'
+
+/** The interface's locale, so month names and day labels are written in the reader's language. */
+const { locale } = useI18n({ useScope: 'global' })
+const userStore = useUserStore()
+
+/**
+ * The locale as drawn: the reader's numbering-system preference forced onto it, so a picker opened
+ * by somebody who reads Latin digits in a Persian-calendar locale draws Latin day numbers, and the
+ * month names keep the locale's own calendar either way.
+ */
+const displayLocale = computed(() => withNumbering(locale.value, userStore.numberingSystem))
 
 /**
  * Calendar for picking a single date, or a date range with `range`.
@@ -61,6 +82,12 @@ import WBtn from './WBtn.vue'
  * Dates are handled as plain `YYYY-MM-DD` strings throughout. A calendar day is a civil date with
  * no time zone, and routing it through `Date` is what makes pickers hand back the previous day for
  * users west of UTC.
+ *
+ * Where the interface's locale uses the Persian calendar (`fa-IR`), the grid is drawn in Jalali
+ * months -- the anchor, the month lengths and the weekday of the 1st are all Jalali, and the week
+ * starts on the locale's own first day (Saturday) -- while the model stays Gregorian ISO, so a
+ * picked day is converted back on the way out. See `helpers/jalali.js` for why the conversion is
+ * `Intl`'s and not Temporal's.
  */
 const props = defineProps({
   /** `'YYYY-MM-DD'`, or `{ from, to }` when `range`. */
@@ -86,10 +113,16 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+const DAY_MS = 86400000
 
 /** `YYYY-MM-DD` for a year/month/day triple, zero-padded. */
 function iso(year, month, day) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** `YYYY-MM-DD` for an instant at UTC midnight. */
+function isoOf(ms) {
+  return new Date(ms).toISOString().slice(0, 10)
 }
 
 const selectedFrom = computed(() =>
@@ -97,43 +130,114 @@ const selectedFrom = computed(() =>
 )
 const selectedTo = computed(() => (props.range ? (props.modelValue?.to ?? null) : null))
 
-/** The month on screen. Starts on the selection, or today when there is none. */
-const anchor = ref(
-  (() => {
-    const start = selectedFrom.value
-    if (start) {
-      const [y, m] = start.split('-').map(Number)
-      return { year: y, month: m }
+/** Whether the grid is drawn in Jalali months. */
+const persian = computed(() => isPersianCalendar(displayLocale.value))
+
+/** The month on screen, in the calendar on screen. Starts on the selection, or today. */
+function anchorFor(isoDate) {
+  if (isoDate) {
+    const [y, m, d] = isoDate.split('-').map(Number)
+    if (persian.value) {
+      const jalali = jalaliOf(Date.UTC(y, m - 1, d), displayLocale.value)
+      return { year: jalali.year, month: jalali.month }
     }
-    const today = Temporal.Now.plainDateISO()
-    return { year: today.year, month: today.month }
-  })()
-)
+    return { year: y, month: m }
+  }
+  const today = Temporal.Now.plainDateISO()
+  if (persian.value) {
+    const jalali = jalaliOf(Date.UTC(today.year, today.month - 1, today.day), displayLocale.value)
+    return { year: jalali.year, month: jalali.month }
+  }
+  return { year: today.year, month: today.month }
+}
+
+const anchor = ref(anchorFor(selectedFrom.value))
+
+/** A locale (or digits) change redraws the grid in the new calendar, on the same selection. */
+watch(displayLocale, () => {
+  anchor.value = anchorFor(selectedFrom.value)
+})
 
 const monthStart = computed(() =>
   Temporal.PlainDate.from({ year: anchor.value.year, month: anchor.value.month, day: 1 })
 )
-const daysInMonth = computed(() => monthStart.value.daysInMonth)
-/** `dayOfWeek` is 1 (Monday) to 7 (Sunday), so this is how many blanks precede the 1st. */
-const leadingBlanks = computed(() => monthStart.value.dayOfWeek - 1)
 
-const monthLabel = computed(() =>
-  monthStart.value.toLocaleString(undefined, { month: 'long', year: 'numeric' })
+/** The Gregorian instant (UTC midnight) of the 1st of the month on screen, Jalali months only. */
+const monthStartMs = computed(() =>
+  persian.value ? gregorianOfJalali(anchor.value.year, anchor.value.month, 1, displayLocale.value) : null
 )
 
-const weekdayLabels = WEEKDAYS
+const daysInMonth = computed(() =>
+  persian.value
+    ? daysInJalaliMonth(anchor.value.year, anchor.value.month, displayLocale.value)
+    : monthStart.value.daysInMonth
+)
+
+/** How many blanks precede the 1st, so it lands under its own column. */
+const leadingBlanks = computed(() => {
+  if (persian.value) {
+    const weekday = new Date(monthStartMs.value).getUTCDay()
+    return (weekday - firstDayOfWeek(displayLocale.value) + 7) % 7
+  }
+  /** `dayOfWeek` is 1 (Monday) to 7 (Sunday). */
+  return monthStart.value.dayOfWeek - 1
+})
+
+const monthLabel = computed(() =>
+  persian.value
+    ? new Intl.DateTimeFormat(displayLocale.value, {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(monthStartMs.value))
+    : monthStart.value.toLocaleString(displayLocale.value, { month: 'long', year: 'numeric' })
+)
+
+/** Weekday names from the locale's own first day; the Gregorian grid keeps its two-letter set. */
+const weekdayLabels = computed(() => {
+  if (!persian.value) {
+    return WEEKDAYS
+  }
+  /** 2026-12-26 is a Saturday; walk a week from the locale's first day. */
+  const saturday = Date.UTC(2026, 11, 26)
+  const start = saturday + ((firstDayOfWeek(displayLocale.value) - 6 + 7) % 7) * DAY_MS
+  const format = new Intl.DateTimeFormat(displayLocale.value, { weekday: 'short', timeZone: 'UTC' })
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(start + i * DAY_MS)))
+})
+
+/** Back and forward point the way the reader reads. */
+const prevIcon = computed(() => (persian.value ? 'mdi:chevron-right' : 'mdi:chevron-left'))
+const nextIcon = computed(() => (persian.value ? 'mdi:chevron-left' : 'mdi:chevron-right'))
 
 function shiftMonth(delta) {
+  if (persian.value) {
+    const total = anchor.value.year * 12 + (anchor.value.month - 1) + delta
+    anchor.value = { year: Math.floor(total / 12), month: (total % 12) + 1 }
+    return
+  }
   const next = monthStart.value.add({ months: delta })
   anchor.value = { year: next.year, month: next.month }
 }
 
 function dateOf(day) {
+  if (persian.value) {
+    return isoOf(monthStartMs.value + (day - 1) * DAY_MS)
+  }
   return iso(anchor.value.year, anchor.value.month, day)
 }
 
 function labelFor(day) {
-  return monthStart.value.with({ day }).toLocaleString(undefined, { dateStyle: 'long' })
+  if (persian.value) {
+    return new Intl.DateTimeFormat(displayLocale.value, { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(monthStartMs.value + (day - 1) * DAY_MS)
+    )
+  }
+  return monthStart.value.with({ day }).toLocaleString(displayLocale.value, { dateStyle: 'long' })
+}
+
+/** A day number in the locale's digits. */
+function dayText(day) {
+  return new Intl.NumberFormat(displayLocale.value).format(day)
 }
 
 function isSelected(day) {

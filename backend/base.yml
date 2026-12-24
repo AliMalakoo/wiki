@@ -274,11 +274,12 @@ defaults:
       experimental: false
       authDebug: false
       sqlLog: false
-    # Empty for each: the reader's browser zone and their locale's own date and time formats
+    # New users start in Asia/Tehran; the formats stay empty: their locale's own date, time and digits
     userDefaults:
-      timezone: ''
+      timezone: 'Asia/Tehran'
       dateFormat: ''
       timeFormat: ''
+      numberingSystem: ''
     # System defaults
     channel: NEXT
     cors:

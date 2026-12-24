@@ -354,7 +354,7 @@ body.body--dark,
   --color-avatar-plum: #8d617e;
 
   /* -- Typography ---------------------------------------------------------- */
-  --font-sans: 'Roboto', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'Roboto', 'Vazirmatn', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'Roboto Mono', Consolas, 'Liberation Mono', Courier, monospace;
 
   /*
