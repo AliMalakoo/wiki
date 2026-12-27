@@ -1,34 +1,34 @@
 title: Elastic APM RUM
-description: Real User Monitoring reports what the browser actually experienced - page load timings, failed requests, JavaScript errors - to an Elastic APM server. Performance monitoring rather than audience analytics.
+description: پایش کاربر واقعی گزارش می‌کند که مرورگر واقعاً چه تجربه‌ای داشته است — زمان بارگیری صفحه، درخواست‌های ناموفق، خطاهای JavaScript — به یک سرور Elastic APM. پایش عملکرد است نه تحلیل مخاطب.
 website: https://www.elastic.co/observability/application-performance-monitoring
 icon: '/_assets/icons/ultraviolet-elastic.svg'
 requires: ['serviceName', 'serverUrl', 'scriptUrl']
 props:
   serverUrl:
     type: String
-    title: APM Server URL
+    title: نشانی سرور APM
     default: ''
-    hint: The full URL of the APM server, including the port, e.g. https://apm.example.com:8200
+    hint: نشانی کامل سرور APM، شامل درگاه، مثل https://apm.example.com:8200
     icon: dns
     order: 1
   serviceName:
     type: String
-    title: Service Name
+    title: نام سرویس
     default: 'wiki-js'
-    hint: What this wiki is called in the APM UI.
+    hint: نامی که این ویکی در رابط APM با آن خوانده می‌شود.
     icon: rename
     order: 2
   environment:
     type: String
-    title: Environment
+    title: محیط
     default: ''
-    hint: Which deployment the data came from, e.g. production or staging. Optional - leave empty to report none.
+    hint: داده‌ها از کدام استقرار آمده‌اند، مثل production یا staging. اختیاری - خالی بگذارید تا هیچ‌کدام گزارش نشود.
     icon: geography
     order: 3
   scriptUrl:
     type: String
-    title: Agent Script URL
+    title: نشانی اسکریپت ایجنت
     default: 'https://cdn.jsdelivr.net/npm/@elastic/apm-rum@5.17.5/dist/bundles/elastic-apm-rum.umd.min.js'
-    hint: Where the RUM agent is loaded from. Pinned to a version on purpose - point it at a copy you host to keep the wiki off a public CDN.
+    hint: ایجنت RUM از کجا بارگیری می‌شود. عمداً روی یک نسخه تثبیت شده — آن را به نسخه‌ای که خودتان میزبانی می‌کنید اشاره دهید تا ویکی از یک CDN عمومی استفاده نکند.
     icon: link
     order: 4

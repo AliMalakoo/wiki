@@ -2,7 +2,7 @@ key: azure
 title: Azure Blob Storage
 icon: '/_assets/icons/ultraviolet-azure.svg'
 banner: '/_assets/storage/azure.jpg'
-description: Azure Blob Storage is Microsoft's object storage solution for the cloud, optimized for storing large amounts of unstructured data.
+description: Azure Blob Storage راهکار ذخیره‌سازی شیء مایکروسافت برای ابر است که برای ذخیرهٔ حجم‌های بزرگ دادهٔ بدون ساختار بهینه شده است.
 assetDelivery:
   isDirectAccessSupported: true
 contentTypes:
@@ -10,16 +10,16 @@ contentTypes:
 props:
   accountName:
     type: String
-    title: Account Name
+    title: نام حساب
     default: ''
-    hint: Your unique storage account name, 3 to 24 lowercase letters and digits.
+    hint: نام یکتای حساب ذخیره‌سازی شما، ۳ تا ۲۴ حرف کوچک و رقم.
     icon: 3d-touch
     pattern: '(?:[a-z0-9]{3,24})?'
     order: 1
     credentialScope: true
   accountKey:
     type: String
-    title: Account Access Key
+    title: کلید دسترسی حساب
     default: ''
     hint: Either key 1 or key 2 from the storage account. Required, unless "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage. Then leaving it empty uses the credentials the server already has - a managed identity, or the standard AZURE_* environment variables.
     icon: key
@@ -27,23 +27,23 @@ props:
     order: 2
   containerName:
     type: String
-    title: Container Name
+    title: نام کانتینر
     default: wiki
-    hint: The container to store content in. It is created on first use if it does not exist yet.
+    hint: کانتینری که محتوا در آن ذخیره می‌شود. در صورت نبودن، در نخستین استفاده ساخته می‌شود.
     icon: shipping-container
     order: 3
   pathPrefix:
     type: String
-    title: Path Prefix
+    title: پیشوند مسیر
     default: ''
-    hint: Store content under this folder inside the container rather than at its root, e.g. wiki or apps/docs. Leave empty for the root.
+    hint: محتوا را زیر این پوشه درون کانتینر ذخیره می‌کند نه در ریشه‌اش، مثل wiki یا apps/docs. برای ریشه خالی بگذارید.
     icon: symlink-directory
     order: 4
   accessTier:
     type: String
-    title: Access Tier
+    title: ردهٔ دسترسی
     default: Cool
-    hint: What new blobs are stored as. Cool costs less to keep and more to read, which suits content that is served from another target and kept here as a copy.
+    hint: بلاب‌های تازه به‌صورت چه ذخیره می‌شوند. Cool هزینهٔ نگهداری کمتر و خواندن بیشتر دارد، که مناسب محتوایی است که از هدف دیگری سرو می‌شود و اینجا به‌عنوان نسخه نگه داشته می‌شود.
     icon: scan-stock
     order: 5
     enum:
@@ -53,6 +53,6 @@ props:
       - Archive|Archive
 actions:
   exportAll:
-    label: Export Everything
+    label: صدور همه‌چیز
     hint: Write a copy of every page and asset this target is configured to hold to the container, overwriting whatever is already there. Nothing in the database is changed and nothing is moved, so this is how content created before the target was enabled gets onto it.
     icon: this-way-up

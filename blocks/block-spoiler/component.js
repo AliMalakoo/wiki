@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /** A crossed-out eye, drawn rather than fetched: it is the same picture on every spoiler there is. */
 const EYE_OFF_SVG = html`
@@ -22,8 +23,8 @@ export class BlockSpoilerElement extends LitElement {
   static definition = {
     block: 'spoiler',
     version: '1.0.0',
-    name: 'Spoiler',
-    description: 'Hides content behind a cover until it is clicked.',
+    name: 'اسپویلر',
+    description: 'محتوا را پشت پوششی پنهان می‌کند تا روی آن کلیک شود.',
     icon: 'visualy-impaired',
     container: true,
     template: 'The content to hide.',
@@ -31,15 +32,15 @@ export class BlockSpoilerElement extends LitElement {
       {
         name: 'label',
         type: 'string',
-        label: 'Label',
-        hint: 'Heading on the cover.',
+        label: 'برچسب',
+        hint: 'سرعنوان روی پوشش.',
         default: 'Spoiler'
       },
       {
         name: 'hint',
         type: 'string',
-        label: 'Hint',
-        hint: 'Line under the label.',
+        label: 'راهنما',
+        hint: 'خط زیر برچسب.',
         default: 'Click to show content'
       }
     ]
@@ -148,6 +149,7 @@ export class BlockSpoilerElement extends LitElement {
     this._covered = true
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -178,8 +180,8 @@ export class BlockSpoilerElement extends LitElement {
                   this._covered = false
                 }}">
                 ${EYE_OFF_SVG}
-                <span class="label">${this.label}</span>
-                <span class="hint">${this.hint}</span>
+                <span class="label">${this.label === 'Spoiler' ? this._locale.t('Spoiler', 'اسپویلر') : this.label}</span>
+                <span class="hint">${this.hint === 'Click to show content' ? this._locale.t('Click to show content', 'برای نمایش محتوا کلیک کنید') : this.hint}</span>
               </button>
             `
           : null}

@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * The units this block reads, by every spelling an author may use for them.
@@ -177,9 +178,8 @@ export class BlockUnitElement extends LitElement {
   static definition = {
     block: 'unit',
     version: '1.0.0',
-    name: 'Measurement',
-    description:
-      "A distance, weight, volume, speed or temperature in a line of text, shown in the reader's own units.",
+    name: 'اندازه‌گیری',
+    description: "فاصله، وزن، حجم، سرعت یا دمایی در متن، که با واحدهای خودِ خواننده نشان داده می‌شود.",
     icon: 'width',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -188,23 +188,23 @@ export class BlockUnitElement extends LitElement {
       {
         name: 'show',
         type: 'select',
-        label: 'Show',
-        hint: 'The other unit is always a tooltip away.',
+        label: 'نمایش',
+        hint: 'واحد دیگر همیشه یک راهنمای شناور فاصله دارد.',
         options: [
-          { label: "The reader's units", value: 'reader' },
-          { label: 'Both', value: 'both' }
+          { label: "واحدهای خواننده", value: 'reader' },
+          { label: 'هر دو', value: 'both' }
         ],
         default: 'reader'
       },
       {
         name: 'system',
         type: 'select',
-        label: 'Units',
-        hint: "Whose units the reader's are, when not left to their browser to say.",
+        label: 'واحدها',
+        hint: "واحدهای خواننده مال کیست، وقتی تعیینش به مرورگر او واگذار نشده باشد.",
         options: [
-          { label: "The reader's", value: 'auto' },
-          { label: 'Metric', value: 'metric' },
-          { label: 'US customary', value: 'imperial' }
+          { label: "خواننده", value: 'auto' },
+          { label: 'متریک', value: 'metric' },
+          { label: 'آمریکایی', value: 'imperial' }
         ],
         default: 'auto'
       }
@@ -263,6 +263,7 @@ export class BlockUnitElement extends LitElement {
     this._source = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -286,7 +287,7 @@ export class BlockUnitElement extends LitElement {
       unit.system === system
         ? unit
         : (ladder.findLast((step) => Math.abs(convert(value, unit, step)) >= 1) ?? ladder[0])
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(this._locale.intlLocale, {
       style: 'unit',
       unit: target.intl,
       unitDisplay: 'short',
@@ -298,10 +299,10 @@ export class BlockUnitElement extends LitElement {
   render() {
     const quantity = parseQuantity(this._source)
     if (!quantity) {
-      const shown = this._source || '(empty measurement)'
+      const shown = this._source || this._locale.t('(empty measurement)', '(اندازه‌گیری خالی)')
       const error = this._source
-        ? 'This is not a measurement this block can read. Write a number and a unit, e.g. 25 km.'
-        : 'This measurement is empty.'
+        ? this._locale.t('This is not a measurement this block can read. Write a number and a unit, e.g. 25 km.', 'این اندازه‌گیری‌ای نیست که این بلوک بخواند. یک عدد و یک واحد بنویسید، مثل 25 km.')
+        : this._locale.t('This measurement is empty.', 'این اندازه‌گیری خالی است.')
       return html`<span class="error" title=${error}>${shown}</span>`
     }
     const { value, unit } = quantity

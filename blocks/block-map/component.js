@@ -4,6 +4,7 @@ import { LitElement, html, css, unsafeCSS } from 'lit'
 import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import leafletCss from 'leaflet/dist/leaflet.css'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * The marker, drawn rather than fetched.
@@ -30,8 +31,8 @@ export class BlockMapElement extends LitElement {
   static definition = {
     block: 'map',
     version: '1.0.0',
-    name: 'Map',
-    description: 'Shows a location on an OpenStreetMap map.',
+    name: 'نقشه',
+    description: 'یک مکان را روی نقشهٔ OpenStreetMap نشان می‌دهد.',
     icon: 'geography',
     /*
       What the block loads from outside the wiki, added to the Content-Security-Policy of a site
@@ -43,43 +44,43 @@ export class BlockMapElement extends LitElement {
       {
         name: 'lat',
         type: 'number',
-        label: 'Latitude',
-        hint: 'Decimal degrees, e.g. 45.5019.',
+        label: 'عرض جغرافیایی',
+        hint: 'درجهٔ اعشاری، مثل 45.5019.',
         required: true
       },
       {
         name: 'lon',
         type: 'number',
-        label: 'Longitude',
-        hint: 'Decimal degrees, e.g. -73.5674.',
+        label: 'طول جغرافیایی',
+        hint: 'درجهٔ اعشاری، مثل -73.5674.',
         required: true
       },
       {
         name: 'zoom',
         type: 'number',
-        label: 'Zoom',
-        hint: '1 is the whole world, 19 is a single building.',
+        label: 'بزرگ‌نمایی',
+        hint: '۱ یعنی کل جهان، ۱۹ یعنی یک ساختمان.',
         default: 13
       },
       {
         name: 'height',
         type: 'number',
-        label: 'Height',
-        hint: 'Height of the map in pixels.',
+        label: 'ارتفاع',
+        hint: 'ارتفاع نقشه به پیکسل.',
         default: 400
       },
       {
         name: 'label',
         type: 'string',
-        label: 'Marker Label',
-        hint: 'Shown in a popup when the marker is clicked. The marker is drawn either way.'
+        label: 'برچسب نشانگر',
+        hint: 'وقتی روی نشانگر کلیک شود در پنجرهٔ بازشو نشان داده می‌شود. نشانگر در هر صورت رسم می‌شود.'
       },
       {
         name: 'theme',
         type: 'select',
-        label: 'Theme',
+        label: 'پوسته',
         options: ['auto', 'light', 'dark'],
-        hint: 'auto follows the light or dark theme the reader is using.',
+        hint: 'auto پوستهٔ روشن یا تیره‌ای را دنبال می‌کند که خواننده استفاده می‌کند.',
         default: 'auto'
       }
     ]
@@ -231,6 +232,7 @@ export class BlockMapElement extends LitElement {
 
   constructor() {
     super()
+    this._locale = new BlockLocale(this)
     this.lat = null
     this.lon = null
     this.zoom = 13
@@ -255,8 +257,10 @@ export class BlockMapElement extends LitElement {
       Math.abs(lat) > 90 ||
       Math.abs(lon) > 180
     ) {
-      this._error =
-        'This map needs a latitude between -90 and 90 and a longitude between -180 and 180.'
+      this._error = this._locale.t(
+        'This map needs a latitude between -90 and 90 and a longitude between -180 and 180.',
+        'این نقشه به عرض جغرافیایی بین 90- و 90 و طول جغرافیایی بین 180- و 180 نیاز دارد.'
+      )
       return
     }
 

@@ -31,8 +31,8 @@ export class BlockStepsElement extends HTMLElement {
   static definition = {
     block: 'steps',
     version: '1.0.0',
-    name: 'Steps',
-    description: 'Draws a numbered list as a sequence of steps.',
+    name: 'گام‌ها',
+    description: 'فهرست شماره‌داری را به‌صورت دنباله‌ای از گام‌ها رسم می‌کند.',
     icon: 'list',
     container: true,
     template: `1. First step

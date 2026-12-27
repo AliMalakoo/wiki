@@ -1,27 +1,27 @@
 title: Artalk
-description: A light, self-hosted comment system with its own moderation dashboard, notifications and captcha. One Artalk instance can serve several sites.
+description: سامانهٔ سبک و خودمیزبان نظر با داشبورد مدیریت، اعلان و کپچای خودش. یک نمونهٔ Artalk می‌تواند به چند سایت سرویس بدهد.
 website: https://artalk.js.org
 icon: '/_assets/icons/ultraviolet-artalk.svg'
 requires: ['server']
 props:
   server:
     type: String
-    title: Server URL
+    title: نشانی سرور
     default: ''
-    hint: 'Publicly reachable URL of your Artalk instance, with the scheme and without a trailing slash, e.g. https://artalk.example.com'
+    hint: نشانی در دسترس عموم نمونهٔ Artalk شما، با طرح و بدون اسلش پایانی، مثل https://artalk.example.com
     icon: dns
     order: 1
   siteName:
     type: String
-    title: Site Name
+    title: نام سایت
     default: ''
-    hint: The site as it is named in the Artalk dashboard. Leave empty to use its default site.
+    hint: سایت همان‌طور که در داشبورد Artalk نامیده می‌شود. خالی بگذارید تا از سایت پیش‌فرض آن استفاده شود.
     icon: rename
     order: 2
   darkMode:
     type: Boolean
-    title: Follow Dark Mode
+    title: پیروی از حالت تیره
     default: true
-    hint: Let Artalk follow the reader's colour scheme instead of always drawing itself light.
+    hint: بگذارید Artalk از طرح رنگ خواننده پیروی کند به‌جای اینکه همیشه روشن رسم شود.
     icon: 3d-touch
     order: 3

@@ -2,7 +2,7 @@ key: sftp
 title: SFTP
 icon: '/_assets/icons/ultraviolet-nas.svg'
 banner: '/_assets/storage/ssh.jpg'
-description: Store the wiki's content as ordinary files on a remote server over SSH. The same tree the local disk target writes, on a machine that is not this one. Meant as a copy rather than a source, so it cannot be chosen under Content Delivery.
+description: محتوای ویکی را به‌صورت پرونده‌های معمولی روی سرور دوری از راه SSH ذخیره می‌کند. همان درختی که هدف دیسک محلی می‌نویسد، روی ماشینی غیر از این یکی. به‌عنوان نسخهٔ پشتیبان در نظر گرفته شده نه منبع، پس نمی‌توان آن را زیر تحویل محتوا انتخاب کرد.
 assetDelivery:
   isDirectAccessSupported: false
   # -> A place to keep a copy of the site's content, not one to serve it from: every image on every
@@ -14,7 +14,7 @@ contentTypes:
 props:
   host:
     type: String
-    title: Host
+    title: میزبان
     default: ''
     hint: Hostname or IP of the remote SSH server. A server on a private network or on this machine is reachable only while "Allow Private IPs as Targets" and "Allow Loopback IPs as Targets" under Admin → Security → Storage allow it; a cloud metadata address never is.
     icon: dns
@@ -22,17 +22,17 @@ props:
     credentialScope: true
   port:
     type: Number
-    title: Port
+    title: درگاه
     default: 22
-    hint: SSH port of the remote server.
+    hint: درگاه SSH سرور دور.
     icon: ethernet-off
     order: 2
     credentialScope: true
   authMode:
     type: String
-    title: Authentication Method
+    title: روش احراز هویت
     default: 'privateKey'
-    hint: Whether to use Private Key or Password-based authentication. A private key is highly recommended for best security.
+    hint: آیا از احراز هویت با کلید خصوصی استفاده شود یا با گذرواژه. کلید خصوصی برای بیشترین امنیت به‌شدت توصیه می‌شود.
     icon: grand-master-key
     enum:
       - privateKey|Private Key
@@ -41,16 +41,16 @@ props:
     order: 3
   username:
     type: String
-    title: Username
+    title: نام کاربری
     default: ''
-    hint: Username for authentication.
+    hint: نام کاربری برای احراز هویت.
     icon: test-account
     order: 4
   privateKey:
     type: String
-    title: Private Key Contents
+    title: محتوای کلید خصوصی
     default: ''
-    hint: Contents of the private key, including the BEGIN and END lines.
+    hint: محتوای کلید خصوصی، شامل خط‌های BEGIN و END.
     icon: key
     multiline: true
     sensitive: true
@@ -59,9 +59,9 @@ props:
       - { key: 'authMode', eq: 'privateKey' }
   passphrase:
     type: String
-    title: Private Key Passphrase
+    title: عبارت عبور کلید خصوصی
     default: ''
-    hint: Passphrase if the private key is encrypted, leave empty otherwise.
+    hint: عبارت عبور اگر کلید خصوصی رمزنگاری شده است، وگرنه خالی بگذارید.
     icon: password
     sensitive: true
     order: 6
@@ -69,9 +69,9 @@ props:
       - { key: 'authMode', eq: 'privateKey' }
   password:
     type: String
-    title: Password
+    title: گذرواژه
     default: ''
-    hint: Password for authentication.
+    hint: گذرواژه برای احراز هویت.
     icon: password
     sensitive: true
     order: 6
@@ -79,22 +79,22 @@ props:
       - { key: 'authMode', eq: 'password' }
   basePath:
     type: String
-    title: Base Directory Path
+    title: مسیر پوشهٔ پایه
     default: '/var/wiki'
-    hint: Where this site's folder tree is written on the remote server. It must already exist and be writable by the user above. Give each site its own path unless you turn on Add Site ID Prefix under Configuration.
+    hint: درخت پوشه‌های این سایت روی سرور دور کجا نوشته می‌شود. باید از پیش موجود باشد و برای کاربر بالا نوشتنی باشد. به هر سایت مسیر خودش را بدهید مگر اینکه زیر پیکربندی Add Site ID Prefix را روشن کنید.
     icon: symlink-directory
     order: 7
 actions:
   exportAll:
-    label: Export Everything
+    label: صدور همه‌چیز
     hint: Write a copy of every page and asset this target is configured to hold to the remote server, overwriting whatever is already there. Nothing in the database is changed and nothing is moved, so this is how content created before the target was enabled gets onto it.
     icon: this-way-up
   importAll:
-    label: Import Everything
+    label: ورود همه‌چیز
     hint: Take every page and asset on the remote server that the wiki does not have yet into the wiki. A file is imported as a page if its extension is one of the site's Page Extensions, or if it declares an editor in its front matter; everything else is imported as an asset. Anything already at the same path is left alone on both sides, so this is safe to run again.
     icon: database-daily-import
   importAllOverwrite:
-    label: Import Everything and Overwrite
+    label: ورود همه‌چیز و بازنویسی
     hint: The same walk, with the remote server winning every collision. For a restore, or a tree edited on the server that is meant to be taken as the new truth.
     warn: This replaces what the wiki currently has wherever a remote file lands on it. An overwritten page keeps its previous version in its history, but a file has none - the bytes it replaces are gone from every storage target holding them.
     icon: database-restore

@@ -1,13 +1,13 @@
 title: Microsoft Clarity
-description: Clarity is a free behaviour analytics tool from Microsoft. Alongside page views it records sessions and builds heatmaps, so it answers what readers did on a page rather than only how many arrived.
+description: Clarity ابزار رایگان تحلیل رفتار مایکروسافت است. کنار بازدید صفحه، نشست‌ها را ضبط و نقشهٔ حرارتی می‌سازد، پس نشان می‌دهد خوانندگان روی صفحه چه کرده‌اند نه فقط چند نفر آمده‌اند.
 website: https://clarity.microsoft.com
 icon: '/_assets/icons/ultraviolet-clarity.svg'
 requires: ['projectId']
 props:
   projectId:
     type: String
-    title: Project ID
+    title: شناسهٔ پروژه
     default: ''
-    hint: The project ID shown under Settings > Setup in the Clarity dashboard.
+    hint: شناسهٔ پروژه که در داشبورد Clarity زیر Settings > Setup نشان داده می‌شود.
     icon: 3d-touch
     order: 1

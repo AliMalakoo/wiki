@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 import { toneColor } from '../shared/tones.js'
 
 /**
@@ -42,8 +43,8 @@ export class BlockProgressElement extends LitElement {
   static definition = {
     block: 'progress',
     version: '1.0.0',
-    name: 'Progress',
-    description: 'A small progress bar in a line of text, from a percentage or a count like 7/10.',
+    name: 'پیشرفت',
+    description: 'نوار پیشرفت کوچکی در متن، از یک درصد یا شمارشی مثل 7/10.',
     icon: 'todo-list',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -52,27 +53,27 @@ export class BlockProgressElement extends LitElement {
       {
         name: 'color',
         type: 'select',
-        label: 'Color',
-        hint: "Taken from the site's theme.",
+        label: 'رنگ',
+        hint: "از پوستهٔ سایت گرفته می‌شود.",
         options: [
-          { label: 'Primary', value: 'primary' },
-          { label: 'Positive', value: 'positive' },
-          { label: 'Negative', value: 'negative' },
-          { label: 'Warning', value: 'warning' },
-          { label: 'Info', value: 'info' },
-          { label: 'Grey', value: 'grey' }
+          { label: 'اصلی', value: 'primary' },
+          { label: 'مثبت', value: 'positive' },
+          { label: 'منفی', value: 'negative' },
+          { label: 'هشدار', value: 'warning' },
+          { label: 'اطلاع', value: 'info' },
+          { label: 'خاکستری', value: 'grey' }
         ],
         default: 'primary'
       },
       {
         name: 'label',
         type: 'select',
-        label: 'Label',
-        hint: 'What is written after the bar. As written keeps a count as a count, 7/10.',
+        label: 'برچسب',
+        hint: 'چیزی که پس از نوار نوشته می‌شود. «همان‌طور که نوشته شده» شمارش را همان‌گونه نگه می‌دارد، مثل 7/10.',
         options: [
-          { label: 'Percentage', value: 'percent' },
-          { label: 'As written', value: 'value' },
-          { label: 'None', value: 'none' }
+          { label: 'درصد', value: 'percent' },
+          { label: 'همان‌طور که نوشته شده', value: 'value' },
+          { label: 'هیچ‌کدام', value: 'none' }
         ],
         default: 'percent'
       }
@@ -159,6 +160,7 @@ export class BlockProgressElement extends LitElement {
     this._source = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -174,13 +176,13 @@ export class BlockProgressElement extends LitElement {
   render() {
     const progress = parseProgress(this._source)
     if (!progress) {
-      const shown = this._source || '(empty progress)'
+      const shown = this._source || this._locale.t('(empty progress)', '(پیشرفت خالی)')
       const error = this._source
-        ? 'This is not a figure this block can read. Write a percentage, e.g. 70%, or a count, e.g. 7/10.'
-        : 'This progress bar is empty.'
+        ? this._locale.t('This is not a figure this block can read. Write a percentage, e.g. 70%, or a count, e.g. 7/10.', 'این عددی نیست که این بلوک بخواند. یک درصد، مثل 70%، یا یک شمارش، مثل 7/10، بنویسید.')
+        : this._locale.t('This progress bar is empty.', 'این نوار پیشرفت خالی است.')
       return html`<span class="error" title=${error}>${shown}</span>`
     }
-    const percent = new Intl.NumberFormat(undefined, {
+    const percent = new Intl.NumberFormat(this._locale.intlLocale, {
       style: 'percent',
       maximumFractionDigits: 0
     }).format(progress.ratio)

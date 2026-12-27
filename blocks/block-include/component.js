@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit'
+import { BlockLocale } from '../shared/locale.js'
 import { unsafeHTML } from 'lit/directives/unsafe-html.js'
 
 /**
@@ -38,29 +39,29 @@ export class BlockIncludeElement extends LitElement {
   static definition = {
     block: 'include',
     version: '1.0.0',
-    name: 'Include',
-    description: 'Transclude the contents of another page inside this one.',
+    name: 'دربرگرفتن',
+    description: 'محتوای صفحه‌ای دیگر را درون این صفحه دربرمی‌گیرد.',
     icon: 'duplicate',
     props: [
       {
         name: 'path',
         type: 'page',
         localeProp: 'locale',
-        label: 'Page Path',
-        hint: 'Path of the page to include, without a leading slash.',
+        label: 'مسیر صفحه',
+        hint: 'مسیر صفحه‌ای که دربرگرفته می‌شود، بدون اسلش آغازین.',
         required: true
       },
       {
         name: 'locale',
         type: 'string',
-        label: 'Locale',
-        hint: "Locale of the page to include. This page's own locale when empty."
+        label: 'زبان',
+        hint: "زبان صفحهٔ دربرگرفته‌شونده. خالی یعنی زبان خود همین صفحه."
       },
       {
         name: 'showTitle',
         type: 'boolean',
-        label: 'Show Title',
-        hint: "Draw the included page's title above it."
+        label: 'نمایش عنوان',
+        hint: "عنوان صفحهٔ دربرگرفته‌شده را بالای آن رسم می‌کند."
       }
     ]
   }
@@ -109,6 +110,7 @@ export class BlockIncludeElement extends LitElement {
 
   constructor() {
     super()
+    this._locale = new BlockLocale(this)
     this._loading = true
     this._title = ''
     this._render = ''
@@ -170,10 +172,10 @@ export class BlockIncludeElement extends LitElement {
       //    and saying which one closes the loop is the part that helps
       this._error =
         chain.length === 1
-          ? 'This page includes itself.'
-          : `Including "${path}" here would loop: it is already open above.`
+          ? this._locale.t('This page includes itself.', 'این صفحه خودش را در بر می‌گیرد.')
+          : this._locale.t(`Including "${path}" here would loop: it is already open above.`, `دربرگرفتن "${path}" در اینجا دور باطل می‌سازد: همین حالا بالاتر باز است.`)
     } else if (chain.length > MAX_DEPTH) {
-      this._error = `Includes are nested more than ${MAX_DEPTH} pages deep.`
+      this._error = this._locale.t(`Includes are nested more than ${MAX_DEPTH} pages deep.`, `دربرگرفتن‌ها بیش از ${MAX_DEPTH} صفحه تودرتو شده‌اند.`)
     } else {
       try {
         const page = await API_CLIENT.get(`sites/${WIKI_STATE.site.id}/pages/include`, {
@@ -185,7 +187,7 @@ export class BlockIncludeElement extends LitElement {
         if (page.isLocked) {
           // -> Withheld by the server, which is the same answer this reader gets by opening the page.
           //    The unlock prompt lives there, so this points at it rather than asking for a password.
-          this._error = `The page "${path}" is password protected. Open it to enter the password.`
+          this._error = this._locale.t(`The page "${path}" is password protected. Open it to enter the password.`, `صفحهٔ "${path}" با گذرواژه محافظت می‌شود. آن را باز کنید تا گذرواژه را وارد کنید.`)
         } else {
           this._title = page.title
           this._render = page.render
@@ -193,8 +195,8 @@ export class BlockIncludeElement extends LitElement {
       } catch (err) {
         this._error =
           err.response?.status === 404
-            ? `There is no page at "${path}".`
-            : `The page "${path}" could not be included.`
+            ? this._locale.t(`There is no page at "${path}".`, `صفحه‌ای در "${path}" وجود ندارد.`)
+            : this._locale.t(`The page "${path}" could not be included.`, `صفحهٔ "${path}" دربرگرفته نشد.`)
       }
     }
 

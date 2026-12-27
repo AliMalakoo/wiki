@@ -1,6 +1,6 @@
 key: ldap
 title: LDAP / Active Directory
-description: Lightweight Directory Access Protocol, as spoken by Active Directory, OpenLDAP, FreeIPA and everything else that holds a directory of people.
+description: پروتکل دسترسی به دایرکتوری سبک‌وزن، همان‌طور که Active Directory، OpenLDAP، FreeIPA و هر دایرکتوری افراد دیگری از آن سخن می‌گویند.
 author: requarks.io
 logo: https://static.requarks.io/logo/active-directory.svg
 icon: /_assets/icons/ultraviolet-windows8.svg
@@ -11,126 +11,126 @@ usernameType: username
 props:
   url:
     type: String
-    title: LDAP URL
-    hint: e.g. ldap://directory.example.com:389, or ldaps://directory.example.com:636 for a connection that is encrypted from the start.
+    title: نشانی LDAP
+    hint: مثل ldap://directory.example.com:389، یا ldaps://directory.example.com:636 برای اتصالی که از آغاز رمزنگاری شده است.
     icon: internet
     default: 'ldap://localhost:389'
     order: 1
   bindDn:
     type: String
-    title: Admin Bind DN
+    title: DN اتصال مدیر
     hint: The distinguished name of the account this wiki searches the directory as. It needs to read the user entries and nothing more. Leave empty to search anonymously, for a directory that allows anonymous binds.
     icon: administrator-male
     default: 'cn=readonly,dc=example,dc=com'
     order: 2
   bindCredentials:
     type: String
-    title: Admin Bind Credentials
-    hint: The password of the account above.
+    title: اعتبارنامهٔ اتصال مدیر
+    hint: گذرواژهٔ حساب بالا.
     icon: password
     sensitive: true
     order: 3
   searchBase:
     type: String
-    title: Search Base
-    hint: The base DN under which to look for the person signing in.
+    title: پایهٔ جستجو
+    hint: DN پایه‌ای که شخص واردشونده زیر آن جستجو می‌شود.
     icon: folder
     default: 'ou=people,dc=example,dc=com'
     order: 4
   searchFilter:
     type: String
-    title: Search Filter
-    hint: How a username is turned into one entry. `{{username}}` must appear and is substituted with what was typed, escaped. e.g. (uid={{username}}) or (sAMAccountName={{username}}).
+    title: پالایهٔ جستجو
+    hint: نام کاربری چگونه به یک ورودی تبدیل می‌شود. `{{username}}` باید بیاید و با همان تایپ‌شده و گریخته جایگزین می‌شود. مثل (uid={{username}}) یا (sAMAccountName={{username}}).
     icon: search
     default: '(uid={{username}})'
     order: 5
   tlsEnabled:
     type: Boolean
-    title: Use StartTLS
-    hint: Upgrade a plain `ldap://` connection to TLS before anything is sent over it. Leave off for an `ldaps://` URL, which is encrypted already.
+    title: استفاده از StartTLS
+    hint: اتصال سادهٔ `ldap://` را پیش از فرستادن هر چیزی به TLS ارتقا می‌دهد. برای نشانی `ldaps://` که از پیش رمزنگاری شده خاموش بگذارید.
     icon: security-ssl
     default: false
     order: 6
   verifyTLSCertificate:
     type: Boolean
-    title: Verify TLS Certificate
-    hint: Check the directory's certificate against the trusted authorities. Turning this off means the connection is encrypted but the server is not identified, which is no protection at all against something sitting in the middle of it.
+    title: تأیید گواهی TLS
+    hint: گواهی دایرکتوری را در برابر مراجع مورداعتماد بررسی می‌کند. خاموش کردنش یعنی اتصال رمزنگاری شده ولی سرور شناسایی نشده است، که در برابر چیزی که میان راه نشسته هیچ محافظتی نیست.
     icon: security-configuration
     default: true
     order: 7
   tlsCertPath:
     type: String
-    title: TLS Certificate Path
-    hint: (optional) Absolute path, on the server, to the PEM certificate authority to trust in addition to the system's own. For a directory using an internal CA.
+    title: مسیر گواهی TLS
+    hint: (اختیاری) مسیر مطلق روی سرور به مرجع گواهی PEM که افزون بر گواهی‌های خود سامانه مورداعتماد باشد. برای دایرکتوری‌ای با CA داخلی.
     icon: fingerprint-scan
     order: 8
   mappingUID:
     type: String
-    title: Unique ID Field Mapping
-    hint: The attribute holding the directory's own identifier for the entry. Usually "uid" or "sAMAccountName". It has to be one that is never reassigned.
+    title: نگاشت فیلد شناسهٔ یکتا
+    hint: ویژگی نگه‌دارندهٔ شناسهٔ خودِ دایرکتوری برای ورودی. معمولاً "uid" یا "sAMAccountName". باید ویژگی‌ای باشد که هرگز دوباره‌واگذار نمی‌شود.
     icon: key
     default: 'uid'
     order: 20
   mappingEmail:
     type: String
-    title: Email Field Mapping
-    hint: The attribute holding the email address, usually "mail". An account here is matched on it, so an entry without one cannot sign in.
+    title: نگاشت فیلد ایمیل
+    hint: ویژگی نگه‌دارندهٔ نشانی ایمیل، معمولاً "mail". حساب اینجا با آن تطبیق داده می‌شود، پس ورودی بدون آن نمی‌تواند وارد شود.
     icon: envelope
     default: 'mail'
     order: 21
   mappingDisplayName:
     type: String
-    title: Display Name Field Mapping
-    hint: The attribute holding the name to show. Usually "displayName" or "cn". Falls back to the email address when the entry has neither.
+    title: نگاشت فیلد نام نمایشی
+    hint: ویژگی نگه‌دارندهٔ نام نمایشی. معمولاً "displayName" یا "cn". در نبود هر دو به نشانی ایمیل برمی‌گردد.
     icon: person
     default: 'displayName'
     order: 22
   mappingPicture:
     type: String
-    title: Avatar Picture Field Mapping
+    title: نگاشت فیلد تصویر آواتار
     hint: The attribute holding the account's photo, usually "jpegPhoto" or "thumbnailPhoto" — the image itself, not a link to one. Leave empty to let people keep whatever avatar they set here.
     icon: image
     default: 'jpegPhoto'
     order: 23
   mappingHandle:
     type: String
-    title: Handle Field Mapping
+    title: نگاشت فیلد نام کاربری
     hint: Optional - The attribute holding the person's mention handle, e.g. "uid" or "sAMAccountName". Copied to their profile on every login, replacing what was set here — and clearing it for an entry without one. A value that is not 3 to 32 letters, digits, hyphens and underscores, or that another account already holds, is skipped and the handle left as it was. Leave empty to let people pick their own.
     icon: rename
     default: ''
     order: 24
   mappingLocation:
     type: String
-    title: Location Field Mapping
+    title: نگاشت فیلد مکان
     hint: Optional - The attribute holding where the person is, e.g. "l" or "physicalDeliveryOfficeName". Copied to their profile on every login, replacing what was set here — and clearing it for an entry without one. Leave empty to let people set their own.
     icon: geography
     default: ''
     order: 25
   mappingJobTitle:
     type: String
-    title: Job Title Field Mapping
+    title: نگاشت فیلد عنوان شغلی
     hint: Optional - The attribute holding the person's job title, usually "title". Copied to their profile on every login, replacing what was set here — and clearing it for an entry without one. Leave empty to let people set their own.
     icon: new-job
     default: ''
     order: 26
   mappingPronouns:
     type: String
-    title: Pronouns Field Mapping
+    title: نگاشت فیلد ضمیرها
     hint: Optional - The attribute holding the person's pronouns. No standard schema has one, so this is for a directory that has added its own. Copied to their profile on every login, replacing what was set here — and clearing it for an entry without one. Leave empty to let people set their own.
     icon: gender
     default: ''
     order: 27
   mapGroups:
     type: Boolean
-    title: Map Groups
-    hint: Put the user in the wiki groups their directory groups are named after, on every login. Only groups that already exist here are matched, by name and ignoring case — nothing is created.
+    title: نگاشت گروه‌ها
+    hint: در هر ورود، کاربر را در گروه‌های ویکی‌ای می‌گذارد که گروه‌های دایرکتوری‌اش نام می‌برند. فقط گروه‌های موجود در اینجا بر اساس نام و بدون حساسیت به بزرگی تطبیق داده می‌شوند — چیزی ساخته نمی‌شود.
     icon: user-groups
     default: false
     order: 28
   groupSearchBase:
     type: String
-    title: Group Search Base
-    hint: The base DN under which to look for the groups an entry belongs to.
+    title: پایهٔ جستجوی گروه
+    hint: DN پایه‌ای که گروه‌های متعلق به یک ورودی زیر آن جستجو می‌شوند.
     icon: folder
     default: 'ou=groups,dc=example,dc=com'
     order: 29
@@ -138,8 +138,8 @@ props:
       - { key: 'mapGroups', eq: true }
   groupSearchFilter:
     type: String
-    title: Group Search Filter
-    hint: Which groups count as the user's. `{{dn}}` is substituted with the value of the property below, escaped. (member={{dn}}) is right for most directories.
+    title: پالایهٔ جستجوی گروه
+    hint: کدام گروه‌ها گروه‌های کاربر شمرده می‌شوند. `{{dn}}` با مقدار خاصیت زیر جایگزین می‌شود، گریخته. (member={{dn}}) برای بیشتر دایرکتوری‌ها درست است.
     icon: search
     default: '(member={{dn}})'
     order: 30
@@ -147,8 +147,8 @@ props:
       - { key: 'mapGroups', eq: true }
   groupSearchScope:
     type: String
-    title: Group Search Scope
-    hint: How far below the Group Search Base to look. `sub` searches the whole subtree, `one` its immediate children, `base` only the entry itself.
+    title: دامنهٔ جستجوی گروه
+    hint: زیر Group Search Base چقدر پایین جستجو شود. `sub` کل زیردرخت را می‌گردد، `one` فرزندان بلافصلش را، `base` فقط خود ورودی را.
     icon: depth
     default: sub
     enum:
@@ -160,8 +160,8 @@ props:
       - { key: 'mapGroups', eq: true }
   groupDnProperty:
     type: String
-    title: Group DN Property
-    hint: Which property of the user's entry `{{dn}}` stands for in the filter above. Usually "dn".
+    title: خاصیت DN گروه
+    hint: کدام خاصیت ورودی کاربر در پالایهٔ بالا با `{{dn}}` نشان داده می‌شود. معمولاً "dn".
     icon: symlink-directory
     default: dn
     order: 32
@@ -169,8 +169,8 @@ props:
       - { key: 'mapGroups', eq: true }
   groupNameField:
     type: String
-    title: Group Name Field
-    hint: The attribute on a group entry holding the name to match a wiki group against. Usually "name" or "cn".
+    title: فیلد نام گروه
+    hint: ویژگی ورودی گروه که نام تطبیق با گروه ویکی در آن است. معمولاً "name" یا "cn".
     icon: rename
     default: name
     order: 33
@@ -178,7 +178,7 @@ props:
       - { key: 'mapGroups', eq: true }
   unassignMissingGroups:
     type: Boolean
-    title: Unassign from groups no longer present in directory
+    title: لغو عضویت از گروه‌های غایب در دایرکتوری
     hint: Off adds what the directory says and takes nothing away, so a membership granted here survives. On makes the directory the authority instead, and a group it stops naming is taken back — bar the ones this strategy auto-enrolls into, which are granted here to everyone it lets in.
     icon: unfriend
     default: false

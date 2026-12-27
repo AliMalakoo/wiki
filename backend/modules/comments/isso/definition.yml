@@ -1,20 +1,20 @@
 title: Isso
-description: A tiny self-hosted comment server written in Python, storing everything in one SQLite file. Comments are anonymous by default and can be edited for a while after posting.
+description: سرور نظر ریز و خودمیزبان نوشته‌شده با Python که همه‌چیز را در یک فایل SQLite ذخیره می‌کند. نظرها پیش‌فرض ناشناس‌اند و چندی پس از ارسال قابل ویرایش‌اند.
 website: https://isso-comments.de
 icon: '/_assets/icons/ultraviolet-isso.svg'
 requires: ['server']
 props:
   server:
     type: String
-    title: Server URL
+    title: نشانی سرور
     default: ''
-    hint: 'Publicly reachable URL of your Isso server, with the scheme and without a trailing slash, e.g. https://isso.example.com'
+    hint: نشانی در دسترس عموم سرور Isso شما، با طرح و بدون اسلش پایانی، مثل https://isso.example.com
     icon: dns
     order: 1
   requireAuthor:
     type: Boolean
-    title: Require a Name
+    title: الزام نام
     default: false
-    hint: Ask for a name before a comment can be posted. This has to match the server's own configuration to take effect.
+    hint: پیش از ارسال نظر نام می‌خواهد. برای اثرگذاری باید با پیکربندی خود سرور بخواند.
     icon: contact
     order: 2

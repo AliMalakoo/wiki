@@ -1,10 +1,7 @@
 key: puppeteer
 title: Puppeteer
 description: >-
-  Headless Chromium browser. Required to re-render a page from its source on the server: the markdown
-  renderer lives in the browser, so the server drives one. Installing it downloads a Chromium build of
-  a few hundred megabytes, unless the server already provides one through PUPPETEER_EXECUTABLE_PATH,
-  which has to be the Chrome release this version of Puppeteer is built for.
+  مرورگر Chromium بدون سر. برای بازرندر صفحه از منبعش روی سرور لازم است: رندرر مارک‌داون در مرورگر زندگی می‌کند، پس سرور یکی را می‌راند. نصب آن یک بیلد Chromium چندصد مگابایتی دانلود می‌کند، مگر اینکه سرور از پیش یکی را از راه PUPPETEER_EXECUTABLE_PATH فراهم کند که باید همان نسخهٔ Chrome باشد که این نسخهٔ Puppeteer برایش ساخته شده است.
 website: 'https://pptr.dev'
 detect:
   type: module

@@ -1,6 +1,6 @@
 key: google
 title: Google
-description: Sign in with a Google account or a Google Workspace domain.
+description: با حساب Google یا دامنهٔ Google Workspace وارد شوید.
 author: requarks.io
 logo: https://static.requarks.io/logo/google.svg
 icon: /_assets/icons/ultraviolet-google.svg
@@ -11,40 +11,40 @@ usernameType: email
 props:
   clientId:
     type: String
-    title: Client ID
-    hint: From the OAuth 2.0 Client ID created in the Google Cloud console.
+    title: شناسهٔ کلاینت
+    hint: از شناسهٔ کلاینت OAuth 2.0 ساخته‌شده در کنسول Google Cloud.
     icon: key
     order: 1
   clientSecret:
     type: String
-    title: Client Secret
-    hint: From the same OAuth 2.0 Client ID.
+    title: رازه کلاینت
+    hint: از همان شناسهٔ کلاینت OAuth 2.0.
     icon: password
     sensitive: true
     order: 2
   hostedDomain:
     type: String
-    title: Restrict to Workspace Domain
+    title: محدودیت به دامنهٔ فضای کاری
     hint: (optional) A Workspace domain, e.g. example.com. Only accounts on it may sign in — checked here as well as asked for, since the parameter alone is a hint to Google rather than a guarantee.
     icon: geography
     order: 3
   allowUnverifiedEmail:
     type: Boolean
-    title: Accept Unverified Addresses
-    hint: Off by default. A Google account whose address is unverified proves nothing about the mailbox, and an account here is matched on the address.
+    title: پذیرش نشانی‌های تأییدنشده
+    hint: پیش‌فرض خاموش است. حساب Google با نشانی تأییدنشده دربارهٔ صندوق پستی هیچ ثابت نمی‌کند و حساب اینجا با نشانی تطبیق داده می‌شود.
     icon: received
     default: false
     order: 4
   mapGroups:
     type: Boolean
-    title: Map Groups
+    title: نگاشت گروه‌ها
     hint: Put the user in the wiki groups their Google Workspace groups name, on every login. Only groups that already exist here are matched — nothing is created. Workspace only, and it needs the Cloud Identity API enabled on the Google Cloud project this OAuth client belongs to.
     icon: user-groups
     default: false
     order: 5
   groupIdentifier:
     type: String
-    title: Match Groups By
+    title: معیار تطبیق گروه‌ها
     hint: Which of the two things a Workspace group has is matched against the names of the groups here — the address, engineering@example.com, or the display name, Engineering. The address is unique and survives a rename; the display name reads better, but two groups may share one and then both match.
     icon: rules
     enum:
@@ -56,7 +56,7 @@ props:
       - { key: 'mapGroups', eq: true }
   unassignMissingGroups:
     type: Boolean
-    title: Unassign from groups no longer present in Workspace
+    title: لغو عضویت از گروه‌های غایب در فضای کاری
     hint: Off adds what Workspace names and takes nothing away, so a membership granted here survives. On makes Workspace the authority instead, and a group somebody is removed from there is taken away here — bar the groups this strategy auto-enrolls into, which are granted here to everyone it lets in.
     icon: unfriend
     default: false
@@ -65,7 +65,7 @@ props:
       - { key: 'mapGroups', eq: true }
 refs:
   callbackUrl:
-    title: Authorized Redirect URI
-    hint: Add this to the OAuth client's authorized redirect URIs in the Google Cloud console.
+    title: نشانی Redirect مجاز
+    hint: این را به نشانی‌های Redirect مجاز کلاینت OAuth در کنسول Google Cloud بیفزایید.
     icon: back
     value: '{host}/_api/auth/{id}/callback'

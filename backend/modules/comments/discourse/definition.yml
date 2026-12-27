@@ -1,20 +1,20 @@
 title: Discourse
-description: Turn a Discourse forum into the comments of your wiki. Each page gets a topic in the category you choose, and the discussion carries on in the forum itself.
+description: انجمن Discourse را به نظرهای ویکی‌تان تبدیل کنید. هر صفحه در دسته‌ای که انتخاب می‌کنید یک بحث می‌گیرد و گفتگو در خود انجمن ادامه می‌یابد.
 website: https://www.discourse.org
 icon: '/_assets/icons/ultraviolet-discourse.svg'
 requires: ['discourseUrl']
 props:
   discourseUrl:
     type: String
-    title: Forum URL
+    title: نشانی انجمن
     default: ''
-    hint: 'URL of your Discourse forum, with the scheme and a trailing slash, e.g. https://forum.example.com/ . The wiki''s hostname must be listed under its Embedding settings.'
+    hint: نشانی انجمن Discourse شما، با طرح و اسلش پایانی، مثل https://forum.example.com/ . نام میزبان ویکی باید زیر تنظیمات Embedding آن فهرست شده باشد.
     icon: discussion-forum
     order: 1
   discourseUserName:
     type: String
-    title: Posting Username
+    title: نام کاربری ارسال‌کننده
     default: ''
-    hint: Discourse account new topics are created as. Leave empty to use the one set as the embeddable host's default.
+    hint: حساب Discourse که بحث‌های تازه با آن ساخته می‌شوند. خالی بگذارید تا از پیش‌فرض میزبان جاسازی‌پذیر استفاده شود.
     icon: contact
     order: 2

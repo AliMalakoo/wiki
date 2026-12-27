@@ -1,20 +1,20 @@
 title: PostHog
-description: PostHog is an open source product analytics platform. Alongside page views it can record sessions, build heatmaps and run surveys, and it is available as US or EU Cloud or self-hosted.
+description: PostHog پلتفرم متن‌باز تحلیل محصول است. کنار بازدید صفحه می‌تواند نشست ضبط کند، نقشهٔ حرارتی بسازد و نظرسنجی اجرا کند، و به‌صورت Cloud آمریکا یا اروپا یا خودمیزبان در دسترس است.
 website: https://posthog.com
 icon: '/_assets/icons/ultraviolet-posthog.svg'
 requires: ['projectToken', 'apiHost']
 props:
   projectToken:
     type: String
-    title: Project Token
+    title: توکن پروژه
     default: ''
-    hint: The project token, starting with phc_, shown under Settings > Project > General in PostHog. It is meant to be public, since every reader's browser sends it.
+    hint: توکن پروژه، که با phc_ شروع می‌شود و زیر Settings > Project > General در PostHog نشان داده می‌شود. قرار است عمومی باشد، چون مرورگر هر خواننده آن را می‌فرستد.
     icon: key
     order: 1
   apiHost:
     type: String
-    title: API Host
+    title: میزبان API
     default: 'https://us.i.posthog.com'
-    hint: Where events are sent, with the scheme and without a trailing slash. https://us.i.posthog.com for US Cloud, https://eu.i.posthog.com for EU Cloud, or the URL of your own reverse proxy or instance.
+    hint: رویدادها به کجا فرستاده می‌شوند، با طرح و بدون اسلش پایانی. نشانی ابری آمریکا یا اروپا، یا نشانی پروکسی معکوس یا نمونهٔ خودتان.
     icon: dns
     order: 2

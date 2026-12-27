@@ -9,6 +9,7 @@ import {
 } from 'pdfjs-dist/build/pdf.mjs'
 
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 import { webUrl } from '../shared/urls.js'
 
 /*
@@ -110,45 +111,45 @@ export class BlockPdfElement extends LitElement {
   static definition = {
     block: 'pdf',
     version: '1.0.0',
-    name: 'PDF Viewer',
-    description: 'Displays a PDF document in a viewer, page by page.',
+    name: 'نمایشگر PDF',
+    description: 'یک سند PDF را در نمایشگر، صفحه‌به‌صفحه، نشان می‌دهد.',
     icon: 'pdf',
     props: [
       {
         name: 'src',
         type: 'file',
         accept: 'application/pdf',
-        label: 'Document URL',
-        hint: 'Path or URL of the PDF file to display.',
+        label: 'نشانی سند',
+        hint: 'مسیر یا نشانی فایل PDF برای نمایش.',
         required: true
       },
       {
         name: 'page',
         type: 'number',
-        label: 'Opening Page',
-        hint: 'Page to open the document at.',
+        label: 'صفحهٔ آغازین',
+        hint: 'صفحه‌ای که سند با آن باز می‌شود.',
         default: 1
       },
       {
         name: 'zoom',
         type: 'select',
-        label: 'Zoom',
+        label: 'بزرگ‌نمایی',
         options: ['page-width', 'page-fit', '50%', '75%', '100%', '125%', '150%', '200%', '300%'],
-        hint: 'Size to draw the pages at. The reader can change it.',
+        hint: 'اندازهٔ رسم صفحه‌ها. خواننده می‌تواند آن را عوض کند.',
         default: 'page-width'
       },
       {
         name: 'height',
         type: 'number',
-        label: 'Height',
-        hint: 'Height of the viewer in pixels. 0 lets it grow to the whole document instead.',
+        label: 'ارتفاع',
+        hint: 'ارتفاع نمایشگر به پیکسل. مقدار ۰ می‌گذارد تا کل سند رشد کند.',
         default: 1024
       },
       {
         name: 'hideToolbar',
         type: 'boolean',
-        label: 'Hide Toolbar',
-        hint: 'Leave out the page and zoom controls.',
+        label: 'پنهان‌کردن نوار ابزار',
+        hint: 'کنترل‌های صفحه و بزرگ‌نمایی حذف می‌شوند.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       }
@@ -242,6 +243,9 @@ export class BlockPdfElement extends LitElement {
         fill: currentColor;
       }
 
+      :host([rtl]) .pager .tool svg {
+        transform: scaleX(-1);
+      }
       .pager {
         display: flex;
         align-items: center;
@@ -468,6 +472,7 @@ export class BlockPdfElement extends LitElement {
     this._zoom = 'page-width'
 
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
 
     /** The address the loaded document was fetched from, so a re-render is not a reload. */
     this._loadedSrc = null
@@ -591,13 +596,13 @@ export class BlockPdfElement extends LitElement {
     this._progress = 0
 
     if (!src) {
-      this._error = 'This viewer needs the address of a PDF file.'
+      this._error = this._locale.t('This viewer needs the address of a PDF file.', 'این نمایشگر به نشانی یک فایل PDF نیاز دارد.')
       return
     }
 
     const url = webUrl(src)?.href
     if (!url) {
-      this._error = `${src} is not an address this viewer can open.`
+      this._error = this._locale.t(`${src} is not an address this viewer can open.`, `${src} نشانی‌ای نیست که این نمایشگر بتواند باز کند.`)
       return
     }
 
@@ -659,10 +664,10 @@ export class BlockPdfElement extends LitElement {
   /** What went wrong, said to whoever is reading the page rather than to a console. */
   _explain(err, src) {
     if (err instanceof PasswordException) {
-      return 'This document is password-protected, and cannot be shown here.'
+      return this._locale.t('This document is password-protected, and cannot be shown here.', 'این سند با گذرواژه محافظت می‌شود و اینجا قابل نمایش نیست.')
     }
     if (err?.name === 'InvalidPDFException') {
-      return `The file at ${src} is not a PDF, or is damaged.`
+      return this._locale.t(`The file at ${src} is not a PDF, or is damaged.`, `فایل در ${src} یک PDF نیست یا خراب است.`)
     }
     // -> What pdf.js raises for a response it could not use, `missing` being its word for a 404
     if (err?.name === 'ResponseException') {
@@ -670,7 +675,7 @@ export class BlockPdfElement extends LitElement {
         ? `No PDF was found at ${src}.`
         : `The server would not serve ${src} — ${err.message}`
     }
-    return `This document could not be loaded from ${src} — ${err?.message ?? err}`
+    return this._locale.t(`This document could not be loaded from ${src} — ${err?.message ?? err}`, `این سند از ${src} بارگیری نشد — ${err?.message ?? err}`)
   }
 
   /** A page's size before any zoom, in PDF units carried over as they are written. */
@@ -1051,8 +1056,8 @@ export class BlockPdfElement extends LitElement {
           <button
             class="tool"
             type="button"
-            title="Previous page"
-            aria-label="Previous page"
+            title=${this._locale.t('Previous page', 'صفحهٔ قبلی')}
+            aria-label=${this._locale.t('Previous page', 'صفحهٔ قبلی')}
             ?disabled=${this._currentPage <= 1}
             @click=${this._previousPage}>
             ${this._icon(ICONS.previous)}
@@ -1061,15 +1066,15 @@ export class BlockPdfElement extends LitElement {
             type="number"
             min="1"
             max=${this._pageCount}
-            aria-label="Page number"
+            aria-label=${this._locale.t('Page number', 'شمارهٔ صفحه')}
             .value=${String(this._currentPage)}
             @change=${this._onPageInput} />
           <span>/ ${this._pageCount || '—'}</span>
           <button
             class="tool"
             type="button"
-            title="Next page"
-            aria-label="Next page"
+            title=${this._locale.t('Next page', 'صفحهٔ بعدی')}
+            aria-label=${this._locale.t('Next page', 'صفحهٔ بعدی')}
             ?disabled=${this._currentPage >= this._pageCount}
             @click=${this._nextPage}>
             ${this._icon(ICONS.next)}
@@ -1081,8 +1086,8 @@ export class BlockPdfElement extends LitElement {
         <button
           class="tool"
           type="button"
-          title="Zoom out"
-          aria-label="Zoom out"
+          title=${this._locale.t('Zoom out', 'کوچک‌نمایی')}
+          aria-label=${this._locale.t('Zoom out', 'کوچک‌نمایی')}
           ?disabled=${this._scale <= ZOOM_LEVELS[0]}
           @click=${this._zoomOut}>
           ${this._icon(ICONS.zoomOut)}
@@ -1092,11 +1097,11 @@ export class BlockPdfElement extends LitElement {
              attribute or property on an element before it fills in its children, so a .value binding here
              would be assigned while the list is still empty and come back as nothing.
         -->
-        <select aria-label="Zoom" @change=${this._onZoomSelect}>
+        <select aria-label=${this._locale.t('Zoom', 'بزرگ‌نمایی')} @change=${this._onZoomSelect}>
           <option value="page-width" .selected=${this._zoomValue === 'page-width'}>
-            Fit width
+            ${this._locale.t('Fit width', 'تناسب با پهنای صفحه')}
           </option>
-          <option value="page-fit" .selected=${this._zoomValue === 'page-fit'}>Fit page</option>
+          <option value="page-fit" .selected=${this._zoomValue === 'page-fit'}>${this._locale.t('Fit page', 'تناسب با صفحه')}</option>
           ${ZOOM_LEVELS.map(
             (level) => html`
               <option value="${level * 100}%" .selected=${this._zoomValue === `${level * 100}%`}>
@@ -1108,8 +1113,8 @@ export class BlockPdfElement extends LitElement {
         <button
           class="tool"
           type="button"
-          title="Zoom in"
-          aria-label="Zoom in"
+          title=${this._locale.t('Zoom in', 'بزرگ‌نمایی')}
+          aria-label=${this._locale.t('Zoom in', 'بزرگ‌نمایی')}
           ?disabled=${this._scale >= ZOOM_LEVELS.at(-1)}
           @click=${this._zoomIn}>
           ${this._icon(ICONS.zoomIn)}
@@ -1125,8 +1130,8 @@ export class BlockPdfElement extends LitElement {
                   href=${openUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Open in a new tab"
-                  aria-label="Open in a new tab">
+                  title=${this._locale.t('Open in a new tab', 'باز کردن در زبانهٔ جدید')}
+                  aria-label=${this._locale.t('Open in a new tab', 'باز کردن در زبانهٔ جدید')}>
                   ${this._icon(ICONS.open)}
                 </a>
               `

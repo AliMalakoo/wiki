@@ -1,13 +1,13 @@
 title: Disqus
-description: The largest hosted commenting service, with a shared identity across every site that uses it. Free with advertising; paid plans remove it.
+description: بزرگ‌ترین سرویس میزبانی‌شدهٔ نظر، با هویت مشترک روی همهٔ سایت‌های استفاده‌کننده. رایگان با تبلیغ؛ طبقه‌های پولی آن را حذف می‌کنند.
 website: https://disqus.com
 icon: '/_assets/icons/ultraviolet-disqus.svg'
 requires: ['shortname']
 props:
   shortname:
     type: String
-    title: Shortname
+    title: نام کوتاه
     default: ''
-    hint: The unique identifier Disqus gave your site, as it appears in its admin under Settings → General.
+    hint: شناسهٔ یکتایی که Disqus به سایت شما داده است، همان‌طور که در مدیریت آن زیر Settings → General دیده می‌شود.
     icon: rename
     order: 1

@@ -1,20 +1,20 @@
 title: Comentario
-description: A privacy-friendly, self-hosted comment engine, and the maintained successor to Commento. No tracking, optional anonymous comments, and moderation built in.
+description: موتور نظر خودمیزبان و حریم‌خصوصی‌دوست، و جانشین نگهداری‌شدهٔ Commento. بدون رهگیری، نظر ناشناس اختیاری و مدیریت داخلی.
 website: https://comentario.app
 icon: '/_assets/icons/ultraviolet-comentario.svg'
 requires: ['instanceUrl']
 props:
   instanceUrl:
     type: String
-    title: Instance URL
+    title: نشانی نمونه
     default: ''
-    hint: 'URL of your Comentario instance, with the scheme and without a trailing slash, e.g. https://comentario.example.com'
+    hint: نشانی نمونهٔ Comentario شما، با طرح و بدون اسلش پایانی، مثل https://comentario.example.com
     icon: dns
     order: 1
   autoInit:
     type: Boolean
-    title: Auto Initialize
+    title: راه‌اندازی خودکار
     default: true
-    hint: Let Comentario set itself up as soon as its script loads. Turn this off only if you are driving it yourself from the theme's custom code.
+    hint: بگذارید Comentario همین که اسکریپتش بارگیری شد خودش را راه بیندازد. فقط اگر خودتان از کد سفارشی پوسته آن را می‌رانید خاموشش کنید.
     icon: apply
     order: 2

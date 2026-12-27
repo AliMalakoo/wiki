@@ -1,19 +1,19 @@
 title: Hyvor Talk
-description: A hosted, privacy-first commenting platform with no ads and no tracking. Paid, with moderation, notifications and single sign-on included.
+description: پلتفرم میزبانی‌شده و حریم‌خصوصی‌محور نظر، بدون تبلیغ و بدون رهگیری. پولی، با مدیریت، اعلان و ورود یکتا.
 website: https://talk.hyvor.com
 icon: '/_assets/icons/ultraviolet-hyvortalk.svg'
 requires: ['websiteId']
 props:
   websiteId:
     type: Number
-    title: Website ID
+    title: شناسهٔ وب‌سایت
     default: 0
-    hint: The numeric identifier of your website in the Hyvor Talk console.
+    hint: شناسهٔ عددی وب‌سایت شما در کنسول Hyvor Talk.
     icon: rename
     order: 1
   colorScheme:
     type: String
-    title: Colour Scheme
+    title: طرح رنگ
     default: 'os'
     enum:
       - 'os|Follow the reader'

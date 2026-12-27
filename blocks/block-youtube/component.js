@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * An attribute that means "off" when it says so.
@@ -121,8 +122,8 @@ export class BlockYoutubeElement extends LitElement {
   static definition = {
     block: 'youtube',
     version: '1.0.0',
-    name: 'YouTube Player',
-    description: 'Embeds a YouTube video.',
+    name: 'پخش‌کنندهٔ یوتیوب',
+    description: 'یک ویدیوی یوتیوب را جاسازی می‌کند.',
     icon: 'youtube',
     /*
       What the block loads from outside the wiki, added to the Content-Security-Policy of a site
@@ -135,62 +136,62 @@ export class BlockYoutubeElement extends LitElement {
         name: 'url',
         type: 'string',
         url: true,
-        label: 'Video URL',
-        hint: 'Address of the video or playlist, as YouTube gives it — a watch, youtu.be, shorts or playlist link.',
+        label: 'نشانی ویدیو',
+        hint: 'نشانی ویدیو یا فهرست‌پخش، همان‌طور که یوتیوب می‌دهد — پیوند تماشا، youtu.be، شورتس یا فهرست‌پخش.',
         required: true
       },
       {
         name: 'width',
         type: 'number',
-        label: 'Width',
-        hint: 'Width of the player in pixels. Empty fills the width of the page.'
+        label: 'پهنا',
+        hint: 'پهنای پخش‌کننده به پیکسل. خالی یعنی پر کردن پهنای صفحه.'
       },
       {
         name: 'height',
         type: 'number',
-        label: 'Height',
-        hint: 'Height of the player in pixels. Empty keeps the widescreen shape.'
+        label: 'ارتفاع',
+        hint: 'ارتفاع پخش‌کننده به پیکسل. خالی یعنی شکل عریض صفحه.'
       },
       {
         name: 'autoplay',
         type: 'boolean',
-        label: 'Autoplay',
-        hint: 'Start as soon as the page is opened. Browsers only allow that muted, so it is.',
+        label: 'پخش خودکار',
+        hint: 'همین که صفحه باز شد شروع شود. مرورگرها این را فقط بی‌صدا اجازه می‌دهند، پس بی‌صدا پخش می‌شود.',
         default: false
       },
       {
         name: 'controls',
         type: 'boolean',
-        label: 'Show Controls',
-        hint: 'Show the play bar over the video.',
+        label: 'نمایش کنترل‌ها',
+        hint: 'نوار پخش روی ویدیو نشان داده شود.',
         default: true
       },
       {
         name: 'fs',
         type: 'boolean',
-        label: 'Allow Fullscreen',
-        hint: 'Offer the fullscreen button.',
+        label: 'اجازهٔ تمام‌صفحه',
+        hint: 'دکمهٔ تمام‌صفحه پیشنهاد شود.',
         default: true
       },
       {
         name: 'loop',
         type: 'boolean',
-        label: 'Loop',
-        hint: 'Start again on reaching the end.',
+        label: 'تکرار',
+        hint: 'پس از رسیدن به پایان از نو شروع شود.',
         default: false
       },
       {
         name: 'start',
         type: 'number',
-        label: 'Start At',
-        hint: 'Seconds into the video to start at. 0 uses the time in the URL, if it carries one.',
+        label: 'شروع از',
+        hint: 'ثانیه‌ای از ویدیو که پخش از آن شروع شود. مقدار ۰ از زمان درون نشانی استفاده می‌کند، اگر داشته باشد.',
         default: 0
       },
       {
         name: 'label',
         type: 'string',
-        label: 'Player Title',
-        hint: 'Accessible name of the player, for a screen reader. Empty says it is a YouTube video.'
+        label: 'عنوان پخش‌کننده',
+        hint: 'نام دسترسی‌پذیر پخش‌کننده برای صفحه‌خوان. خالی یعنی نام «پخش‌کنندهٔ ویدیوی یوتیوب».'
       }
     ]
   }
@@ -294,6 +295,7 @@ export class BlockYoutubeElement extends LitElement {
 
   constructor() {
     super()
+    this._locale = new BlockLocale(this)
     this.url = ''
     this.label = ''
     this.width = null
@@ -361,8 +363,14 @@ export class BlockYoutubeElement extends LitElement {
         <div class="error">
           ${
             this.url?.trim()
-              ? `${this.url} is not the address of a YouTube video or playlist.`
-              : 'This player needs the address of a YouTube video or playlist.'
+              ? this._locale.t(
+                  `${this.url} is not the address of a YouTube video or playlist.`,
+                  `${this.url} نشانی یک ویدیو یا فهرست‌پخش یوتیوب نیست.`
+                )
+              : this._locale.t(
+                  'This player needs the address of a YouTube video or playlist.',
+                  'این پخش‌کننده به نشانی یک ویدیو یا فهرست‌پخش یوتیوب نیاز دارد.'
+                )
           }
         </div>
       `
@@ -384,7 +392,7 @@ export class BlockYoutubeElement extends LitElement {
       <div class="player" style=${style}>
         <iframe
           src=${this._embedUrl(link)}
-          title=${this.label?.trim() || 'YouTube video player'}
+          title=${this.label?.trim() || this._locale.t('YouTube video player', 'پخش‌کنندهٔ ویدیوی یوتیوب')}
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

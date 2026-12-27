@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 import { toneColor } from '../shared/tones.js'
 
 /**
@@ -20,8 +21,8 @@ export class BlockBadgeElement extends LitElement {
   static definition = {
     block: 'badge',
     version: '1.0.0',
-    name: 'Badge',
-    description: 'A short status label in a line of text, such as Beta, New or Deprecated.',
+    name: 'نشان',
+    description: 'برچسب وضعیت کوتاهی در متن، مثل بتا، جدید یا منسوخ.',
     icon: 'tags',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -30,27 +31,27 @@ export class BlockBadgeElement extends LitElement {
       {
         name: 'color',
         type: 'select',
-        label: 'Color',
-        hint: "Taken from the site's theme.",
+        label: 'رنگ',
+        hint: "از پوستهٔ سایت گرفته می‌شود.",
         options: [
-          { label: 'Primary', value: 'primary' },
-          { label: 'Positive', value: 'positive' },
-          { label: 'Negative', value: 'negative' },
-          { label: 'Warning', value: 'warning' },
-          { label: 'Info', value: 'info' },
-          { label: 'Grey', value: 'grey' }
+          { label: 'اصلی', value: 'primary' },
+          { label: 'مثبت', value: 'positive' },
+          { label: 'منفی', value: 'negative' },
+          { label: 'هشدار', value: 'warning' },
+          { label: 'اطلاع', value: 'info' },
+          { label: 'خاکستری', value: 'grey' }
         ],
         default: 'primary'
       },
       {
         name: 'variant',
         type: 'select',
-        label: 'Style',
-        hint: 'Soft is a tint that sits quietly in the text; solid stands out from it.',
+        label: 'سبک',
+        hint: 'نرم ته‌رنگی ملایم در متن است؛ توپُر از متن برجسته می‌شود.',
         options: [
-          { label: 'Soft', value: 'soft' },
-          { label: 'Solid', value: 'solid' },
-          { label: 'Outline', value: 'outline' }
+          { label: 'نرم', value: 'soft' },
+          { label: 'توپُر', value: 'solid' },
+          { label: 'توخالی', value: 'outline' }
         ],
         default: 'soft'
       }
@@ -137,6 +138,7 @@ export class BlockBadgeElement extends LitElement {
     this._label = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -151,7 +153,7 @@ export class BlockBadgeElement extends LitElement {
 
   render() {
     if (!this._label) {
-      return html`<span class="error" title="This badge has no label.">(empty badge)</span>`
+      return html`<span class="error" title=${this._locale.t('This badge has no label.', 'این نشان برچسبی ندارد.')}>${this._locale.t('(empty badge)', '(نشان خالی)')}</span>`
     }
     const variant = ['soft', 'solid', 'outline'].includes(this.variant) ? this.variant : 'soft'
     return html`<span class="badge is-${variant}" style="--tone: ${toneColor(this.color)}"

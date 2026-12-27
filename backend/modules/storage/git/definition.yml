@@ -2,7 +2,7 @@ key: git
 title: Git
 icon: '/_assets/icons/ultraviolet-git.svg'
 banner: '/_assets/storage/git.jpg'
-description: Keep this site's content in a Git repository, committed per change and synchronized with a remote. Every page and file is an ordinary versioned file, so the wiki's history is also the repository's. Changes are committed and pushed by each sync, from any instance, so it needs no persistent or shared volume.
+description: محتوای این سایت را در یک مخزن Git نگه می‌دارد، به‌ازای هر تغییر ثبت‌شده و با یک مخزن دور همگام‌شده. هر صفحه و پرونده، پروندهٔ نسخه‌دار معمولی است، پس تاریخچهٔ ویکی همان تاریخچهٔ مخزن هم هست. تغییرات با هر همگام‌سازی، از هر نمونه‌ای، ثبت و ارسال (push) می‌شوند، پس به حجم ماندگار یا اشتراکی نیاز ندارد.
 assetDelivery:
   isDirectAccessSupported: false
 contentTypes:
@@ -11,7 +11,7 @@ props:
   authType:
     type: String
     default: 'ssh'
-    title: Authentication Type
+    title: نوع احراز هویت
     hint: Use SSH for maximum security. Only the credentials entered here are used - never the server's own SSH keys, SSH agent, ssh config or git credential helpers - so a repository reached over SSH needs a key below, unless "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage.
     icon: security-configuration
     enum:
@@ -21,7 +21,7 @@ props:
     order: 1
   repoUrl:
     type: String
-    title: Repository URI
+    title: نشانی مخزن
     hint: Git-compliant URI (e.g. git@server.com:org/repo.git for SSH, https://server.com/org/repo.git for basic). Always a repository on another server, never a path or a file:// URL. A server on a private network or on this machine is reachable only while "Allow Private IPs as Targets" and "Allow Loopback IPs as Targets" under Admin → Security → Storage allow it. Leave empty to keep a purely local repository, committed but never pushed - which lives on one instance's disk only, so needs a persistent volume and a single instance.
     icon: dns
     order: 2
@@ -30,16 +30,16 @@ props:
   branch:
     type: String
     default: 'main'
-    title: Branch
-    hint: The branch to use during pull / push. The first push creates it on a remote that has no branches yet.
+    title: شاخه
+    hint: شاخه‌ای که هنگام pull و push استفاده می‌شود. نخستین push آن را روی مخزن دوری که هنوز شاخه‌ای ندارد می‌سازد.
     icon: code-fork
     order: 3
     git: branch
   syncMode:
     type: String
     default: 'sync'
-    title: Sync Direction
-    hint: Sync pulls and then pushes. Push force-pushes the wiki's commits and never takes anything back, so the wiki always wins. Pull only takes changes in and never writes the wiki's own to the repository, which makes the remote the authority.
+    title: جهت همگام‌سازی
+    hint: Sync می‌کشد (pull) و بعد می‌فرستد (push). Push ثبت‌های ویکی را با زور ارسال می‌کند و هرگز چیزی پس نمی‌گیرد، پس ویکی همیشه می‌برد. Pull فقط تغییرات را می‌گیرد و هرگز مال ویکی را به مخزن نمی‌نویسد، که مخزن دور را مرجع می‌کند.
     icon: synchronize
     enum:
       - sync|Sync
@@ -49,7 +49,7 @@ props:
     order: 4
   sshPrivateKeyMode:
     type: String
-    title: SSH Private Key Mode
+    title: حالت کلید خصوصی SSH
     hint: The mode to use to load the private key. Fill in the corresponding field below. A file path is read only while "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage.
     icon: grand-master-key
     order: 11
@@ -62,7 +62,7 @@ props:
       - { key: 'authType', eq: 'ssh' }
   sshPrivateKeyPath:
     type: String
-    title: SSH Private Key Path
+    title: مسیر کلید خصوصی SSH
     hint: Absolute path to a key file on this server. The key must NOT be passphrase-protected. Read only while "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage.
     icon: key
     order: 12
@@ -72,8 +72,8 @@ props:
       - { key: 'sshPrivateKeyMode', eq: 'path' }
   sshPrivateKeyContent:
     type: String
-    title: SSH Private Key Contents
-    hint: Paste the contents of the private key. The key must NOT be passphrase-protected. It is written to a file readable only by the wiki's own user.
+    title: محتوای کلید خصوصی SSH
+    hint: محتوای کلید خصوصی را بچسبانید. کلید نباید با عبارت عبور محافظت شود. در پرونده‌ای نوشته می‌شود که فقط کاربر خود ویکی می‌تواند بخواند.
     icon: key
     multiline: true
     sensitive: true
@@ -84,22 +84,22 @@ props:
   verifySSL:
     type: Boolean
     default: true
-    title: Verify SSL Certificate
-    hint: Some hosts require SSL certificate checking to be disabled. Leave enabled for proper security.
+    title: تأیید گواهی SSL
+    hint: برخی میزبان‌ها می‌خواهند بررسی گواهی SSL غیرفعال شود. برای امنیت درست آن را فعال بگذارید.
     icon: security-ssl
     order: 14
   basicUsername:
     type: String
-    title: Username
-    hint: Basic Authentication Only
+    title: نام کاربری
+    hint: فقط احراز هویت پایه
     icon: test-account
     order: 20
     if:
       - { key: 'authType', eq: 'basic' }
   basicPassword:
     type: String
-    title: Password / PAT
-    hint: Basic Authentication Only
+    title: گذرواژه / توکن PAT
+    hint: فقط احراز هویت پایه
     icon: password
     sensitive: true
     order: 21
@@ -108,27 +108,27 @@ props:
   alwaysUseDefaultAuthor:
     type: Boolean
     default: false
-    title: Always Commit as the Default Author
+    title: همیشه ثبت با نویسندهٔ پیش‌فرض
     hint: Attribute every commit to the default author below instead of to the user who made the change, so that no account name or email address reaches the repository. Turn this on if the remote is somewhere your users' identities should not be published.
     icon: data-protection
     order: 29
   defaultName:
     type: String
-    title: Default Author Name
+    title: نام نویسندهٔ پیش‌فرض
     default: 'Wiki.js'
     hint: The commit author when the change was not made by one person - a scheduled sync, or a folder rename that moved a hundred files - and every commit when the option above is on.
     icon: customer
     order: 30
   defaultEmail:
     type: String
-    title: Default Author Email
+    title: ایمیل نویسندهٔ پیش‌فرض
     default: 'wiki@example.com'
-    hint: The commit author email in the same cases as the name above.
+    hint: ایمیل نویسندهٔ ثبت در همان حالت‌های نام بالا.
     icon: email
     order: 31
   localRepoPath:
     type: String
-    title: Local Repository Path
+    title: مسیر مخزن محلی
     default: './data/repo'
     hint: Where each instance keeps its working copy, which is a cache it rebuilds from the remote whenever it needs to. Give each site its own path unless you turn on Add Site ID Prefix under Configuration, since two sites sharing a repository would otherwise write over each other. Relative paths are resolved from the Wiki.js install directory. It has to be a folder of its own inside the wiki's data directory, unless "Allow Local Paths Outside the Data Directory" is on under Admin → Security → Storage - and even then never the wiki's installation folder.
     icon: symlink-directory
@@ -136,20 +136,20 @@ props:
     localPath: data
 actions:
   sync:
-    label: Force Sync
-    hint: Run a sync straight away rather than waiting for the next scheduled one. The Sync Direction above is respected, and a pull applies what it brings in to the wiki.
+    label: همگام‌سازی اجباری
+    hint: به‌جای صبر برای همگام‌سازی زمان‌بندی‌شدهٔ بعدی، همگام‌سازی را بی‌درنگ اجرا می‌کند. جهت همگام‌سازی بالا رعایت می‌شود و pull آنچه می‌آورد به ویکی اعمال می‌کند.
     icon: synchronize
   syncUntracked:
-    label: Add Untracked Changes
+    label: افزودن تغییرات ردیابی‌نشده
     hint: Write every page and file this target is configured to hold into the repository, commit whatever is missing and sync. Content created before Git was enabled - or while it was turned off - is untracked until this is run.
     icon: database-daily-export
   importAll:
-    label: Import Everything
+    label: ورود همه‌چیز
     hint: Take everything the repository held at the last sync into the wiki, whatever the last commit did. For picking up content from a remote repository that existed before Git was enabled here, which the first sync does not take in.
     warn: The repository wins every collision, except with changes the wiki has not published yet. A page it replaces keeps its previous version in its history, but a file has none - the bytes it replaces are gone from every storage target holding them.
     icon: database-daily-import
   purge:
-    label: Purge Local Repository
+    label: پاک‌سازی مخزن محلی
     hint: Delete the working copy of the instance that answers this request. The next sync there takes it again from the remote, with the changes the wiki has queued on top, so nothing is lost. The remote is not touched and nothing is committed.
     warn: With no Repository URI configured, the working copy is the whole repository, and its history is deleted with it.
     icon: trash

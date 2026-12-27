@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 const LENGTHS = ['short', 'medium', 'long', 'full']
 
@@ -73,8 +74,8 @@ export class BlockTimestampElement extends LitElement {
   static definition = {
     block: 'timestamp',
     version: '1.0.0',
-    name: 'Timestamp',
-    description: "A date and time in a line of text, shown in the reader's own timezone.",
+    name: 'زمان‌نما',
+    description: "تاریخ و ساعتی در متن، که در منطقهٔ زمانی خودِ خواننده نشان داده می‌شود.",
     icon: 'timezone',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -83,40 +84,40 @@ export class BlockTimestampElement extends LitElement {
       {
         name: 'format',
         type: 'select',
-        label: 'Format',
-        hint: 'What is shown. Relative reads as "in 3 days" or "2 hours ago", and keeps itself up to date.',
+        label: 'قالب',
+        hint: 'آنچه نشان داده می‌شود. «نسبی» به‌صورت «در ۳ روز» یا «۲ ساعت پیش» خوانده می‌شود و خودش را به‌روز نگه می‌دارد.',
         options: [
-          { label: 'Date and time', value: 'datetime' },
-          { label: 'Date only', value: 'date' },
-          { label: 'Time only', value: 'time' },
-          { label: 'Relative', value: 'relative' }
+          { label: 'تاریخ و ساعت', value: 'datetime' },
+          { label: 'فقط تاریخ', value: 'date' },
+          { label: 'فقط ساعت', value: 'time' },
+          { label: 'نسبی', value: 'relative' }
         ],
         default: 'datetime'
       },
       {
         name: 'length',
         type: 'select',
-        label: 'Length',
-        hint: 'How much is spelled out, from 11/3/26 (short) to Tuesday, November 3, 2026 (full).',
+        label: 'بلندی',
+        hint: 'میزان تفصیل، از کوتاه‌ترین شکل تا کامل‌ترین شکل تاریخ.',
         options: ['short', 'medium', 'long', 'full'],
         default: 'medium'
       },
       {
         name: 'precision',
         type: 'select',
-        label: 'Precision',
-        hint: 'The smallest unit shown. Seconds are rarely worth the room they take in a sentence.',
+        label: 'دقت',
+        hint: 'کوچک‌ترین واحد نمایش‌داده‌شده. ثانیه به‌ندرت ارزش جایی را دارد که در جمله می‌گیرد.',
         options: [
-          { label: 'Minute', value: 'minute' },
-          { label: 'Second', value: 'second' }
+          { label: 'دقیقه', value: 'minute' },
+          { label: 'ثانیه', value: 'second' }
         ],
         default: 'minute'
       },
       {
         name: 'timezone',
         type: 'string',
-        label: 'Written In',
-        hint: 'IANA name, e.g. Europe/Paris, that a value with no offset of its own is read in. The reader always sees their own timezone.',
+        label: 'نوشته‌شده در',
+        hint: 'نام IANA، مثل Europe/Paris، که مقداری بدون آفست خودش در آن خوانده می‌شود. خواننده همیشه منطقهٔ زمانی خودش را می‌بیند.',
         default: 'UTC'
       }
     ]
@@ -189,6 +190,7 @@ export class BlockTimestampElement extends LitElement {
     this._timer = null
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -218,7 +220,7 @@ export class BlockTimestampElement extends LitElement {
       try {
         Temporal.Now.zonedDateTimeISO(zone)
       } catch {
-        throw new TimestampError(`"${zone}" is not a known timezone.`)
+        throw new TimestampError(this._locale.t(`"${zone}" is not a known timezone.`, `"${zone}" منطقهٔ زمانی شناخته‌شده‌ای نیست.`))
       }
       return { instant: Temporal.PlainDateTime.from(source).toZonedDateTime(zone).toInstant() }
     }
@@ -229,7 +231,7 @@ export class BlockTimestampElement extends LitElement {
    * a unit smaller than `smallest` -- a date alone is "today", not "now".
    */
   _relative(seconds, smallest = 'second') {
-    const words = new Intl.RelativeTimeFormat(undefined, {
+    const words = new Intl.RelativeTimeFormat(this._locale.intlLocale, {
       numeric: 'auto',
       style: this.length === 'short' ? 'short' : 'long'
     })
@@ -256,8 +258,8 @@ export class BlockTimestampElement extends LitElement {
         text:
           this.format === 'relative'
             ? this._relative(days * 86400, 'day')
-            : parsed.date.toLocaleString(undefined, { dateStyle: length }),
-        title: parsed.date.toLocaleString(undefined, { dateStyle: 'full' })
+            : parsed.date.toLocaleString(this._locale.intlLocale, { dateStyle: length }),
+        title: parsed.date.toLocaleString(this._locale.intlLocale, { dateStyle: 'full' })
       }
     }
 
@@ -307,13 +309,15 @@ export class BlockTimestampElement extends LitElement {
     try {
       described = this._describe()
     } catch (err) {
-      const shown = this._source || '(empty timestamp)'
-      let error = 'This timestamp is empty.'
+      const shown = this._source || this._locale.t('(empty timestamp)', '(زمان خالی)')
+      let error = this._locale.t('This timestamp is empty.', 'این زمان خالی است.')
       if (err instanceof TimestampError) {
         error = err.message
       } else if (this._source) {
-        error =
-          'This is not a date this block can read. Write it as ISO 8601, e.g. 2026-11-03T14:00Z.'
+        error = this._locale.t(
+          'This is not a date this block can read. Write it as ISO 8601, e.g. 2026-11-03T14:00Z.',
+          'این تاریخی نیست که این بلوک بخواند. آن را به‌صورت ISO 8601 بنویسید، مثل 2026-11-03T14:00Z.'
+        )
       }
       return html`<span class="error" title=${error}>${shown}</span>`
     }

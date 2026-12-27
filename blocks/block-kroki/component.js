@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit'
 import { deflate } from 'pako'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /** The default server, which is the one Kroki runs for everybody. */
 const DEFAULT_SERVER = 'https://kroki.io'
@@ -86,8 +87,7 @@ export class BlockKrokiElement extends LitElement {
     block: 'kroki',
     version: '1.0.0',
     name: 'Kroki',
-    description:
-      'Draws a diagram through a Kroki server — Graphviz, D2, BPMN, Vega, Structurizr, TikZ and two dozen more.',
+    description: 'نمودار را از راه یک سرور Kroki رسم می‌کند — Graphviz، D2، BPMN، Vega، Structurizr، TikZ و ده‌ها مورد دیگر.',
     icon: 'tree-structure',
     /*
       Fenced, and named `kroki` whatever the diagram language turns out to be, since that is the block
@@ -119,7 +119,7 @@ digraph G {
       {
         name: 'type',
         type: 'select',
-        label: 'Diagram type',
+        label: 'نوع نمودار',
         // -> Written out rather than taken from TYPES above: the manifest is read out of this file's
         //    syntax tree at build time, where a name is just a name
         options: [
@@ -152,35 +152,35 @@ digraph G {
           'wavedrom',
           'wireviz'
         ],
-        hint: 'The language the source is written in. Kroki cannot tell from the text alone.',
+        hint: 'زبانی که منبع با آن نوشته شده است. Kroki از روی متن به‌تنهایی نمی‌تواند آن را تشخیص دهد.',
         default: 'graphviz'
       },
       {
         name: 'server',
         type: 'string',
         url: true,
-        label: 'Server',
-        hint: 'Kroki server to draw with. The public one when left empty.',
+        label: 'سرور',
+        hint: 'سرور Kroki برای رسم. خالی یعنی سرور عمومی.',
         default: 'https://kroki.io'
       },
       {
         name: 'format',
         type: 'select',
-        label: 'Format',
+        label: 'قالب',
         options: ['svg', 'png'],
-        hint: 'svg stays sharp at any size; png is there for the few types that draw nothing else.',
+        hint: 'svg در هر اندازه‌ای واضح می‌ماند؛ png برای چند نوعی است که چیز دیگری رسم نمی‌کنند.',
         default: 'svg'
       },
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the diagram.'
+        label: 'زیرنویس',
+        hint: 'زیر نمودار نشان داده می‌شود.'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       }
@@ -320,6 +320,7 @@ digraph G {
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -373,15 +374,15 @@ digraph G {
   async _explain(url) {
     // -> Resolved against the page, since a server may perfectly well be a path on this wiki
     const absolute = new URL(url, window.location.href)
-    this._error = `The diagram could not be drawn by ${absolute.origin}.`
+    this._error = this._locale.t(`The diagram could not be drawn by ${absolute.origin}.`, `نمودار توسط ${absolute.origin} رسم نشد.`)
     try {
       const response = await fetch(absolute)
       if (!response.ok) {
-        this._error = `The server answered ${response.status} ${response.statusText} for this diagram.`
+        this._error = this._locale.t(`The server answered ${response.status} ${response.statusText} for this diagram.`, `سرور برای این نمودار پاسخ ${response.status} ${response.statusText} داد.`)
       }
     } catch {
       // -> Unreachable, blocked, or simply not a Kroki server; the message above says as much
-      this._error += ' Check the server address, and that the page may reach it.'
+      this._error += this._locale.t(' Check the server address, and that the page may reach it.', ' نشانی سرور و دسترسی صفحه به آن را بررسی کنید.')
     }
   }
 
@@ -394,7 +395,7 @@ digraph G {
     const source = ((fence ?? this).textContent ?? '').trim()
     if (!source) {
       this._error =
-        'This diagram is empty. Its source goes in the body of the block, inside a ```kroki fence.'
+        this._locale.t('This diagram is empty. Its source goes in the body of the block, inside a ```kroki fence.', 'این نمودار خالی است. منبع آن باید در بدنهٔ بلوک، داخل حصار kroki باشد.')
       return
     }
     this._src = this._url(source)
@@ -420,7 +421,7 @@ digraph G {
         <div class="sheet">
           <img
             src="${this._src}"
-            alt="${this.caption || `${this.type} diagram`}"
+            alt="${this.caption || this._locale.t(`${this.type} diagram`, `نمودار ${this.type}`)}"
             @load="${(e) => this._measure(e.target)}"
             @error="${() => this._explain(this._src)}" />
         </div>

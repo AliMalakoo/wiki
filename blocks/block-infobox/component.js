@@ -5,6 +5,7 @@ import mdSub from 'markdown-it-sub'
 import mdSup from 'markdown-it-sup'
 import { resolveFilePath } from '../shared/files.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 import { webUrl } from '../shared/urls.js'
 
 /**
@@ -14,14 +15,14 @@ import { webUrl } from '../shared/urls.js'
  * what an infobox is for. Inline, because they are the same two pictures on every infobox there is,
  * and labelled, since the shape alone means nothing to a screen reader.
  */
-const YES_SVG = html`
-  <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Yes" class="yes">
+const yesSvg = (label) => html`
+  <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label=${label} class="yes">
     <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
   </svg>
 `
 
-const NO_SVG = html`
-  <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="No" class="no">
+const noSvg = (label) => html`
+  <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label=${label} class="no">
     <path
       fill="currentColor"
       d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -244,7 +245,7 @@ function markdownOf(text) {
  */
 function valueOf(value) {
   if (typeof value === 'boolean') {
-    return value ? YES_SVG : NO_SVG
+    return value ? yesSvg(this._locale.t('Yes', 'بله')) : noSvg(this._locale.t('No', 'خیر'))
   }
   if (Array.isArray(value)) {
     // -> Joined by hand rather than with `join`, so that a boolean among them is still drawn
@@ -279,8 +280,8 @@ export class BlockInfoboxElement extends LitElement {
   static definition = {
     block: 'infobox',
     version: '1.0.0',
-    name: 'Infobox',
-    description: 'A summary box beside the text, filled in from a list of facts.',
+    name: 'جعبه‌اطلاعات',
+    description: 'جعبهٔ خلاصه‌ای کنار متن که از فهرستی از اطلاعات پر می‌شود.',
     icon: 'activity-feed',
     template: `\`\`\`yaml
 City: Montreal
@@ -304,28 +305,28 @@ Website: https://montreal.ca
       {
         name: 'name',
         type: 'string',
-        label: 'Name',
-        hint: 'Heading at the top of the box.',
+        label: 'نام',
+        hint: 'سرعنوان بالای جعبه.',
         required: true
       },
       {
         name: 'image',
         type: 'file',
         accept: 'image/*',
-        label: 'Image URL',
-        hint: 'Path or URL of a picture to show under the heading.'
+        label: 'نشانی تصویر',
+        hint: 'مسیر یا نشانی تصویری که زیر سرعنوان نشان داده می‌شود.'
       },
       {
         name: 'imageCaption',
         type: 'string',
-        label: 'Image Caption',
-        hint: 'Shown under the picture.'
+        label: 'زیرنویس تصویر',
+        hint: 'زیر تصویر نشان داده می‌شود.'
       },
       {
         name: 'width',
         type: 'number',
-        label: 'Width',
-        hint: 'Width of the box in pixels. On a narrow screen it takes the full width regardless.',
+        label: 'پهنا',
+        hint: 'پهنای جعبه به پیکسل. روی صفحهٔ باریک در هر صورت تمام پهنا را می‌گیرد.',
         default: 320
       }
     ]
@@ -342,7 +343,7 @@ Website: https://montreal.ca
       */
       :host {
         display: block;
-        float: right;
+        float: inline-end;
         clear: right;
         /* -> Set from the width prop, see willUpdate */
         width: var(--infobox-width, 320px);
@@ -450,7 +451,7 @@ Website: https://montreal.ca
         margin-top: 0.4em;
       }
       dd :is(ul, ol) {
-        padding-left: 1.25em;
+        padding-inline-start: 1.25em;
       }
       dd :is(ul, ol) :is(ul, ol) {
         margin-top: 0;
@@ -558,7 +559,7 @@ Website: https://montreal.ca
         display: inline-block;
         width: 0.8em;
         height: 0.8em;
-        margin-left: 0.25em;
+        margin-inline-start: 0.25em;
         background-color: currentColor;
         /* -> Subordinate to the words: a marker, not a second link */
         opacity: 0.7;
@@ -644,6 +645,7 @@ Website: https://montreal.ca
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -689,11 +691,11 @@ Website: https://montreal.ca
     } catch (err) {
       // -> Naming the fence, because it is the answer nine times out of ten: markdown reads an
       //    indented line as structure of its own and hands this the text without the indentation
-      this._error = `This infobox could not be read: ${err.reason ?? err.message}. Anything indented — a list, or a nested group — has to go inside a fenced code block.`
+      this._error = this._locale.t(`This infobox could not be read: ${err.reason ?? err.message}. Anything indented — a list, or a nested group — has to go inside a fenced code block.`, `این جعبه‌اطلاعات خوانده نشد: ${err.reason ?? err.message}. هر چیز تورفتگی‌داری — فهرست یا گروه تودرتو — باید داخل یک بلوک کد حصار‌دار باشد.`)
       return
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      this._error = 'An infobox is a list of "key: value" lines.'
+      this._error = this._locale.t('An infobox is a list of "key: value" lines.', 'جعبه‌اطلاعات فهرستی از خط‌های «کلید: مقدار» است.')
       return
     }
     this._entries = Object.entries(parsed)

@@ -5,6 +5,7 @@ import { load as parseYaml } from 'js-yaml'
 import { resolveFilePath } from '../shared/files.js'
 import { fetchIcon, iconImageUrl } from '../shared/icons.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * The accent a card's `color` may name: Tailwind's palette at shade 500, copied from
@@ -119,8 +120,8 @@ export class BlockLinksGridElement extends LitElement {
   static definition = {
     block: 'links-grid',
     version: '1.0.0',
-    name: 'Links Grid',
-    description: 'A custom grid of cards, each linking to a page or an external URL.',
+    name: 'شبکهٔ پیوندها',
+    description: 'شبکهٔ سفارشی کارت‌ها که هر یک به یک صفحه یا نشانی بیرونی پیوند می‌دهد.',
     icon: 'grid',
     template: `\`\`\`yaml
 - title: Getting Started
@@ -147,22 +148,22 @@ export class BlockLinksGridElement extends LitElement {
       {
         name: 'minWidth',
         type: 'string',
-        label: 'Min Card Width',
-        hint: 'Narrowest a card may be, as a CSS length. The grid fits as many as the width allows.',
+        label: 'کمترین پهنای کارت',
+        hint: 'کمترین پهنای یک کارت، به‌صورت طول CSS. شبکه به‌اندازهٔ پهنا پر می‌شود.',
         default: '300px'
       },
       {
         name: 'maxWidth',
         type: 'string',
-        label: 'Max Card Width',
-        hint: 'Widest a card may be, as a CSS length. 1fr shares the leftover space between cards.',
+        label: 'بیشترین پهنای کارت',
+        hint: 'بیشترین پهنای یک کارت، به‌صورت طول CSS. مقدار 1fr فضای باقی‌مانده را میان کارت‌ها تقسیم می‌کند.',
         default: '1fr'
       },
       {
         name: 'maxHeight',
         type: 'string',
-        label: 'Max Card Height',
-        hint: 'Tallest a card may be, as a CSS length. A picture is cropped shorter to fit; the writing under it is not. Empty means no limit.'
+        label: 'بیشترین ارتفاع کارت',
+        hint: 'بیشترین ارتفاع یک کارت، به‌صورت طول CSS. تصویر برای جا شدن کوتاه‌تر بریده می‌شود؛ نوشتهٔ زیرش نه. خالی یعنی بدون محدودیت.'
       }
     ]
   }
@@ -217,7 +218,7 @@ export class BlockLinksGridElement extends LitElement {
       */
       li.has-accent,
       :host([dark]) li.has-accent {
-        border-left: 5px solid var(--card-accent);
+        border-inline-start: 5px solid var(--card-accent);
       }
       li:hover {
         box-shadow: 0 4px 14px 0 rgba(116, 129, 141, 0.25);
@@ -405,6 +406,7 @@ export class BlockLinksGridElement extends LitElement {
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -424,11 +426,11 @@ export class BlockLinksGridElement extends LitElement {
     try {
       parsed = parseYaml(source)
     } catch (err) {
-      this._error = `These cards could not be read: ${err.reason ?? err.message}. The list has to go inside a fenced code block.`
+      this._error = this._locale.t(`These cards could not be read: ${err.reason ?? err.message}. The list has to go inside a fenced code block.`, `این کارت‌ها خوانده نشدند: ${err.reason ?? err.message}. فهرست باید داخل یک بلوک کد حصار‌دار باشد.`)
       return
     }
     if (!Array.isArray(parsed)) {
-      this._error = 'A links grid is a list of cards, each one starting with "- url:".'
+      this._error = this._locale.t('A links grid is a list of cards, each one starting with "- url:".', 'شبکهٔ پیوندها فهرستی از کارت‌هاست که هر یک با "- url:" آغاز می‌شوند.')
       return
     }
     const cards = []

@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit'
 import abcjs from 'abcjs'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * The instruments a tablature can be drawn for, by the name the `tablature` prop offers, as abcjs
@@ -37,9 +38,8 @@ export class BlockMusicElement extends LitElement {
   static definition = {
     block: 'music',
     version: '1.0.0',
-    name: 'Music Notation',
-    description:
-      'Engraves sheet music written in ABC notation — melodies, chords, lyrics and tablature.',
+    name: 'نت موسیقی',
+    description: 'نت موسیقی نوشته‌شده با نت‌نویسی ABC را حک می‌کند — ملودی، آکورد، ترانه و تبلچر.',
     icon: 'musical-note',
     /*
       A fenced block, for the same reason as `block-diagram`: ABC is full of what markdown claims as
@@ -63,28 +63,28 @@ w:Twin-kle twin-kle lit-tle star, how I won-der what you are
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the music.'
+        label: 'زیرنویس',
+        hint: 'زیر موسیقی نشان داده می‌شود.'
       },
       {
         name: 'transpose',
         type: 'number',
-        label: 'Transpose',
-        hint: 'Semitones up, or down when negative. The source is left in its own key.',
+        label: 'جابه‌جایی',
+        hint: 'نیم‌پرده بالا، یا پایین وقتی منفی است. منبع در گام خودش باقی می‌ماند.',
         default: 0
       },
       {
         name: 'tablature',
         type: 'select',
-        label: 'Tablature',
+        label: 'تبلچر',
         options: ['none', 'guitar', 'mandolin', 'violin', 'banjo'],
-        hint: 'Draws a tablature for this instrument under the first staff.',
+        hint: 'برای این ساز زیر نخستین حامل، تبلچر رسم می‌کند.',
         default: 'none'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       }
@@ -163,7 +163,7 @@ w:Twin-kle twin-kle lit-tle star, how I won-der what you are
       }
       .warnings {
         margin: 0;
-        padding-left: 2rem;
+        padding-inline-start: 2rem;
         font-size: 0.8em;
         align-self: stretch;
       }
@@ -212,6 +212,7 @@ w:Twin-kle twin-kle lit-tle star, how I won-der what you are
     this._warnings = []
     // -> Only the caption needs it: the music itself is drawn in currentColor
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
     /** The source, and whether it came out of a fence. Both read from the body once, on first render. */
     this._source = ''
     this._fenced = false
@@ -251,7 +252,7 @@ w:Twin-kle twin-kle lit-tle star, how I won-der what you are
       })
     } catch (err) {
       container.replaceChildren()
-      this._error = `This music could not be drawn: ${err.message ?? err}`
+      this._error = this._locale.t(`This music could not be drawn: ${err.message ?? err}`, `این موسیقی رسم نشد: ${err.message ?? err}`)
       return
     }
 

@@ -1,8 +1,8 @@
 key: s3
-title: S3 Object Storage
+title: ذخیره‌سازی شیء S3
 icon: '/_assets/icons/ultraviolet-amazon-web-services.svg'
 banner: '/_assets/storage/s3.jpg'
-description: Amazon S3 and any store that speaks its API - Cloudflare R2, DigitalOcean Spaces, Backblaze B2, Wasabi, MinIO and the rest. Leave the endpoint empty for AWS itself, or point it at whichever service you use.
+description: Amazon S3 و هر ذخیره‌سازی‌ای که API آن را صحبت می‌کند — Cloudflare R2، فضاهای DigitalOcean، Backblaze B2، Wasabi، MinIO و بقیه. نقطهٔ پایان را برای خود AWS خالی بگذارید، یا به هر سرویسی که استفاده می‌کنید اشاره کنید.
 assetDelivery:
   isDirectAccessSupported: true
 contentTypes:
@@ -10,7 +10,7 @@ contentTypes:
 props:
   endpoint:
     type: String
-    title: Endpoint
+    title: نقطهٔ پایان
     default: ''
     hint: Leave empty for AWS S3. Otherwise the full URL of the service, e.g. https://<account>.r2.cloudflarestorage.com for Cloudflare R2, https://nyc3.digitaloceanspaces.com for DigitalOcean Spaces. A server on a private network or on this machine (e.g. MinIO) is reachable only while "Allow Private IPs as Targets" and "Allow Loopback IPs as Targets" under Admin → Security → Storage allow it; a cloud metadata address never is. Must stay empty while this target uses local credentials.
     icon: dns
@@ -18,45 +18,45 @@ props:
     credentialScope: true
   region:
     type: String
-    title: Region
+    title: منطقه
     default: us-east-1
-    hint: The region the bucket lives in. Stores that do not have regions usually want "auto" (Cloudflare R2) or accept anything (MinIO).
+    hint: باکت در کدام منطقه زندگی می‌کند. ذخیره‌سازی‌های بدون منطقه معمولاً "auto" می‌خواهند (Cloudflare R2) یا هر چیزی را می‌پذیرند (MinIO).
     icon: geography
     order: 2
   bucket:
     type: String
-    title: Bucket Name
+    title: نام باکت
     default: ''
-    hint: The bucket to store content in. It must already exist - this target will not create it.
+    hint: باکتی که محتوا در آن ذخیره می‌شود. باید از قبل موجود باشد - این هدف آن را نمی‌سازد.
     icon: open-box
     order: 3
   pathPrefix:
     type: String
-    title: Path Prefix
+    title: پیشوند مسیر
     default: ''
-    hint: Store content under this folder inside the bucket rather than at its root, e.g. wiki or apps/docs. Leave empty for the root.
+    hint: محتوا را زیر این پوشه درون باکت ذخیره می‌کند نه در ریشه‌اش، مثل wiki یا apps/docs. برای ریشه خالی بگذارید.
     icon: symlink-directory
     order: 4
   accessKeyId:
     type: String
-    title: Access Key ID
+    title: شناسهٔ کلید دسترسی
     default: ''
     hint: Required, unless "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage. Then leaving both this and the secret empty uses the credentials the server already has - an IAM role, the standard AWS environment variables or a shared credentials file - and the target only ever connects to AWS itself.
     icon: 3d-touch
     order: 5
   secretAccessKey:
     type: String
-    title: Secret Access Key
+    title: کلید دسترسی راز
     default: ''
-    hint: The secret for the access key above.
+    hint: رازه کلید دسترسی بالا.
     icon: key
     sensitive: true
     order: 6
   storageClass:
     type: String
-    title: Storage Class
+    title: کلاس ذخیره‌سازی
     default: STANDARD
-    hint: What new objects are stored as. An AWS concept - most compatible stores ignore it, and leaving it at Standard is always safe.
+    hint: اشیای تازه به‌صورت چه ذخیره می‌شوند. مفهومی در AWS — بیشتر ذخیره‌سازی‌های سازگار آن را نادیده می‌گیرند و گذاشتنش روی Standard همیشه امن است.
     icon: scan-stock
     order: 7
     enum:
@@ -70,13 +70,13 @@ props:
       - DEEP_ARCHIVE|Glacier Deep Archive
   forcePathStyle:
     type: Boolean
-    title: Force Path Style
+    title: الزام سبک مسیر
     default: false
-    hint: Address the bucket as a path (endpoint/bucket/key) rather than as a subdomain. Needed by MinIO and some self-hosted stores; leave off for AWS, R2 and Spaces.
+    hint: باکت را به‌صورت مسیر (endpoint/bucket/key) نشانی می‌دهد نه زیر‌دامنه. برای MinIO و برخی ذخیره‌سازی‌های خودمیزبان لازم است؛ برای AWS و R2 و Spaces خاموش بگذارید.
     icon: filtration
     order: 10
 actions:
   exportAll:
-    label: Export Everything
+    label: صدور همه‌چیز
     hint: Write a copy of every page and asset this target is configured to hold to the bucket, overwriting whatever is already there. Nothing in the database is changed and nothing is moved, so this is how content created before the target was enabled gets onto it.
     icon: this-way-up

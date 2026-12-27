@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit'
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js'
 import { renderSVG } from 'uqr'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * Block QR Code
@@ -15,28 +16,28 @@ export class BlockQrCodeElement extends LitElement {
   static definition = {
     block: 'qr-code',
     version: '1.0.0',
-    name: 'QR Code',
-    description: 'Shows a QR code for a link or a piece of text.',
+    name: 'کد QR',
+    description: 'برای یک پیوند یا یک متن، کد QR نشان می‌دهد.',
     icon: 'qr',
     props: [
       {
         name: 'value',
         type: 'string',
-        label: 'Content',
-        hint: 'Text or URL to encode. The address of this page when left empty.'
+        label: 'محتوا',
+        hint: 'متن یا نشانی برای کدگذاری. خالی یعنی نشانی همین صفحه.'
       },
       {
         name: 'size',
         type: 'number',
-        label: 'Size',
-        hint: 'Width of the code in pixels.',
+        label: 'اندازه',
+        hint: 'پهنای کد به پیکسل.',
         default: 180
       },
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the code.'
+        label: 'زیرنویس',
+        hint: 'زیر کد نشان داده می‌شود.'
       }
     ]
   }
@@ -127,6 +128,7 @@ export class BlockQrCodeElement extends LitElement {
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -148,7 +150,7 @@ export class BlockQrCodeElement extends LitElement {
       this._svg = renderSVG(this._encoded(), { border: 1, pixelSize: 8 })
     } catch {
       // -> Every symbol size has a ceiling, and a long enough string clears the largest of them
-      this._error = 'This is too long to fit in a QR code.'
+      this._error = this._locale.t('This is too long to fit in a QR code.', 'این برای یک کد QR بیش از حد طولانی است.')
     }
   }
 

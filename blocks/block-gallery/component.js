@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit'
 
 import { resolveFilePath } from '../shared/files.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * An attribute that means "off" when it says so.
@@ -77,30 +78,30 @@ export class BlockGalleryElement extends LitElement {
   static definition = {
     block: 'gallery',
     version: '1.0.0',
-    name: 'Image Gallery',
-    description: 'Displays a grid of images, each opening full size in a lightbox.',
+    name: 'گالری تصاویر',
+    description: 'شبکه‌ای از تصاویر نشان می‌دهد که هر یک در اندازهٔ کامل در جعبهٔ نور باز می‌شوند.',
     icon: 'image',
     props: [
       {
         name: 'thumbnailSize',
         type: 'number',
-        label: 'Thumbnail Size',
-        hint: 'Smallest a thumbnail may be, in pixels. The grid fits as many as the width allows.',
+        label: 'اندازهٔ بندانگشتی',
+        hint: 'کوچک‌ترین اندازهٔ یک بندانگشتی، به پیکسل. شبکه به‌اندازهٔ پهنای موجود پر می‌شود.',
         default: 180
       },
       {
         name: 'fit',
         type: 'select',
-        label: 'Thumbnail Fit',
+        label: 'تناسب بندانگشتی',
         options: ['cover', 'contain'],
-        hint: 'Whether a thumbnail is cropped to fill its tile, or shown whole inside it.',
+        hint: 'اینکه بندانگشتی بریده شود تا کاشی‌اش را پر کند، یا کامل درون آن نشان داده شود.',
         default: 'cover'
       },
       {
         name: 'unlockAspectRatio',
         type: 'boolean',
-        label: 'Unlock Aspect Ratio',
-        hint: 'Let each tile take the shape of its image, instead of holding every one square.',
+        label: 'آزاد کردن نسبت ابعاد',
+        hint: 'هر کاشی شکل تصویر خودش را بگیرد، به‌جای مربعی ماندن همه.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       }
@@ -296,17 +297,23 @@ https://example.com/photo-2.jpg`
 
       .chrome.is-close {
         top: 12px;
-        right: 12px;
+        inset-inline-end: 12px;
       }
       .chrome.is-previous {
         top: 50%;
-        left: 12px;
+        inset-inline-start: 12px;
         transform: translateY(-50%);
       }
       .chrome.is-next {
         top: 50%;
-        right: 12px;
+        inset-inline-end: 12px;
         transform: translateY(-50%);
+      }
+
+      /* -> In a right-to-left interface the chevrons point the other way round */
+      :host([rtl]) .chrome.is-previous svg,
+      :host([rtl]) .chrome.is-next svg {
+        transform: scaleX(-1);
       }
 
       .counter {
@@ -368,6 +375,7 @@ https://example.com/photo-2.jpg`
     this._index = -1
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
     /** What the page was doing before the lightbox held it still. See `_holdPage`. */
     this._held = null
   }
@@ -519,7 +527,7 @@ https://example.com/photo-2.jpg`
     return html`
       <dialog
         class="lightbox"
-        aria-label="Image viewer"
+        aria-label=${this._locale.t('Image viewer', 'نمایشگر تصویر')}
         @click=${this._onStageClick}
         @keydown=${this._onKeydown}
         @close=${this._onClose}>
@@ -536,7 +544,7 @@ https://example.com/photo-2.jpg`
                           class="chrome is-previous"
                           type="button"
                           title="Previous image"
-                          aria-label="Previous image"
+                          aria-label=${this._locale.t('Previous image', 'تصویر قبلی')}
                           @click=${this._previous}>
                           ${this._icon(ICONS.previous)}
                         </button>
@@ -544,7 +552,7 @@ https://example.com/photo-2.jpg`
                           class="chrome is-next"
                           type="button"
                           title="Next image"
-                          aria-label="Next image"
+                          aria-label=${this._locale.t('Next image', 'تصویر بعدی')}
                           @click=${this._next}>
                           ${this._icon(ICONS.next)}
                         </button>
@@ -558,7 +566,7 @@ https://example.com/photo-2.jpg`
                   type="button"
                   autofocus
                   title="Close"
-                  aria-label="Close"
+                  aria-label=${this._locale.t('Close', 'بستن')}
                   @click=${this._close}>
                   ${this._icon(ICONS.close)}
                 </button>
@@ -573,7 +581,7 @@ https://example.com/photo-2.jpg`
     if (this._images.length < 1) {
       return html`
         <div class="error">
-          This gallery is empty. Its images go in the body of the block, one address per line.
+          ${this._locale.t('This gallery is empty. Its images go in the body of the block, one address per line.', 'این گالری خالی است. تصاویر آن در بدنهٔ بلوک می‌روند، هر نشانی در یک خط.')}
         </div>
       `
     }
@@ -591,8 +599,8 @@ https://example.com/photo-2.jpg`
             <button
               class="tile"
               type="button"
-              title="Enlarge Image"
-              aria-label="View ${labelFor(address)} full size"
+              title=${this._locale.t('Enlarge Image', 'بزرگ‌نمایی تصویر')}
+              aria-label=${this._locale.t(`View ${labelFor(address)} full size`, `مشاهدهٔ ${labelFor(address)} در اندازهٔ کامل`)}
               @click=${() => this._show(index)}>
               <img src=${address} alt=${labelFor(address)} loading="lazy" decoding="async" />
             </button>

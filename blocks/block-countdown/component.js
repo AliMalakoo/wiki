@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * Block Countdown
@@ -13,35 +14,35 @@ export class BlockCountdownElement extends LitElement {
   static definition = {
     block: 'countdown',
     version: '1.0.0',
-    name: 'Countdown',
-    description: 'Counts down to a date and time.',
+    name: 'شمارش معکوس',
+    description: 'تا یک تاریخ و ساعت مشخص شمارش معکوس می‌کند.',
     icon: 'timer',
     props: [
       {
         name: 'date',
         type: 'string',
-        label: 'Target Date',
-        hint: 'ISO date and time, e.g. 2026-12-25T09:00. Read in the timezone below unless it carries an offset of its own.',
+        label: 'تاریخ هدف',
+        hint: 'تاریخ و ساعت ISO، مثل 2026-12-25T09:00. در منطقهٔ زمانی زیر خوانده می‌شود مگر اینکه آفست خودش را داشته باشد.',
         required: true
       },
       {
         name: 'timezone',
         type: 'string',
-        label: 'Timezone',
-        hint: "IANA name, e.g. Europe/Paris. The reader's own timezone when empty.",
+        label: 'منطقهٔ زمانی',
+        hint: "نام IANA، مثل Europe/Paris. خالی یعنی منطقهٔ زمانی خود خواننده.",
         default: 'UTC'
       },
       {
         name: 'label',
         type: 'string',
-        label: 'Label',
-        hint: 'What is being counted down to. Shown above the numbers.'
+        label: 'برچسب',
+        hint: 'چیزی که تا آن شمارش معکوس می‌شود. بالای عددها نشان داده می‌شود.'
       },
       {
         name: 'expiredMsg',
         type: 'string',
-        label: 'Ended Message',
-        hint: 'Shown once the target has passed.',
+        label: 'پیام پایان',
+        hint: 'پس از گذشتن از هدف نشان داده می‌شود.',
         default: 'The countdown has ended.'
       }
     ]
@@ -179,6 +180,7 @@ export class BlockCountdownElement extends LitElement {
     this._timer = null
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -222,13 +224,13 @@ export class BlockCountdownElement extends LitElement {
     try {
       Temporal.Now.zonedDateTimeISO(zone)
     } catch {
-      this._error = `"${zone}" is not a known timezone.`
+      this._error = this._locale.t(`"${zone}" is not a known timezone.`, `"${zone}" منطقهٔ زمانی شناخته‌شده‌ای نیست.`)
       return
     }
     try {
       this._target = this._resolveTarget(zone)
     } catch {
-      this._error = `"${this.date}" is not a date this can count down to.`
+      this._error = this._locale.t(`"${this.date}" is not a date this can count down to.`, `"${this.date}" تاریخی نیست که بتوان تا آن شمارش معکوس کرد.`)
       return
     }
     this._tick()
@@ -246,7 +248,7 @@ export class BlockCountdownElement extends LitElement {
     return html`
       <div class="segment">
         <div class="value">${value}</div>
-        <div class="unit">${value === 1 ? unit : `${unit}s`}</div>
+        <div class="unit">${value === 1 || this._locale.fa ? unit : `${unit}s`}</div>
       </div>
     `
   }
@@ -263,7 +265,7 @@ export class BlockCountdownElement extends LitElement {
       with `timeZoneName` — and the zone is the point: a reader in another country needs to see which
       clock the target is on, not just a time that does not match their own.
     */
-    const at = this._target.toLocaleString(undefined, {
+    const at = this._target.toLocaleString(this._locale.intlLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -277,13 +279,13 @@ export class BlockCountdownElement extends LitElement {
         ${this._remaining
           ? html`
               <div class="segments">
-                ${this._remaining.days > 0 ? this._segment(this._remaining.days, 'Day') : null}
-                ${this._segment(this._remaining.hours, 'Hour')}
-                ${this._segment(this._remaining.minutes, 'Minute')}
-                ${this._segment(this._remaining.seconds, 'Second')}
+                ${this._remaining.days > 0 ? this._segment(this._remaining.days, this._locale.t('Day', 'روز')) : null}
+                ${this._segment(this._remaining.hours, this._locale.t('Hour', 'ساعت'))}
+                ${this._segment(this._remaining.minutes, this._locale.t('Minute', 'دقیقه'))}
+                ${this._segment(this._remaining.seconds, this._locale.t('Second', 'ثانیه'))}
               </div>
             `
-          : html`<div class="ended">${this.expiredMsg}</div>`}
+          : html`<div class="ended">${this.expiredMsg === 'The countdown has ended.' ? this._locale.t('The countdown has ended.', 'شمارش معکوس به پایان رسید.') : this.expiredMsg}</div>`}
         <div class="target">${at}</div>
       </div>
     `

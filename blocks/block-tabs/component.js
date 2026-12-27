@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit'
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js'
 import { fetchIcon } from '../shared/icons.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * Asked of a block that might be hiding the element the event was dispatched on.
@@ -38,15 +39,15 @@ export class BlockTabsElement extends LitElement {
   static definition = {
     block: 'tabs',
     version: '1.0.0',
-    name: 'Tabs',
-    description: 'Groups content into tabbed panels.',
+    name: 'زبانه‌ها',
+    description: 'محتوا را در پنل‌های زبانه‌ای گروه‌بندی می‌کند.',
     icon: 'resume-template',
     container: true,
-    template: `::block-tab{label="First tab"}
+    template: `::block-tab{label="زبانهٔ اول"}
 Content of the first tab.
 ::
 
-::block-tab{label="Second tab"}
+::block-tab{label="زبانهٔ دوم"}
 Content of the second tab.
 ::`,
     /*
@@ -54,12 +55,12 @@ Content of the second tab.
       block inside another by ALTERNATING the delimiter rather than by growing a fence, so a tab is a
       `--` open block inside the tabset's `====`.
     */
-    asciidocTemplate: `[block-tab, label="First tab"]
+    asciidocTemplate: `[block-tab, label="زبانهٔ اول"]
 --
 Content of the first tab.
 --
 
-[block-tab, label="Second tab"]
+[block-tab, label="زبانهٔ دوم"]
 --
 Content of the second tab.
 --`
@@ -115,7 +116,7 @@ Content of the second tab.
         margin-bottom: -1px;
         padding: 10px 18px;
         border: 0;
-        border-right: 1px solid var(--tabs-border);
+        border-inline-end: 1px solid var(--tabs-border);
         border-bottom: 1px solid transparent;
         border-top: 3px solid transparent;
         background-color: transparent;
@@ -279,6 +280,7 @@ Content of the second tab.
     this._onReveal = this._onReveal.bind(this)
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**

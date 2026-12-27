@@ -1,4 +1,5 @@
 import { LitElement, html, css, unsafeCSS } from 'lit'
+import { BlockLocale } from '../shared/locale.js'
 import { create } from 'asciinema-player'
 // -> The player's stylesheet, as a string. It is what draws the terminal, and a <link> in the page
 //    cannot reach into this shadow root — see the `cssAsString` plugin in rollup.config.mjs.
@@ -30,22 +31,22 @@ export class BlockAsciinemaElement extends LitElement {
   static definition = {
     block: 'asciinema',
     version: '1.0.0',
-    name: 'Terminal Recording',
-    description: 'Plays an asciinema recording — a .cast file — in a terminal player.',
+    name: 'ضبط پایانه',
+    description: 'یک ضبط asciinema — فایل .cast — را در پخش‌کنندهٔ پایانه پخش می‌کند.',
     icon: 'run-command',
     props: [
       {
         name: 'src',
         type: 'file',
         accept: '.cast',
-        label: 'Recording URL',
-        hint: 'Path or URL of the .cast file to play.',
+        label: 'نشانی ضبط',
+        hint: 'مسیر یا نشانی فایل .cast برای پخش.',
         required: true
       },
       {
         name: 'theme',
         type: 'select',
-        label: 'Theme',
+        label: 'پوسته',
         options: [
           'asciinema',
           'dracula',
@@ -57,36 +58,36 @@ export class BlockAsciinemaElement extends LitElement {
           'solarized-light',
           'tango'
         ],
-        hint: 'Terminal colours. All but solarized-light are dark.',
+        hint: 'رنگ‌های پایانه. همهٔ آن‌ها جز solarized-light تیره‌اند.',
         default: 'asciinema'
       },
       {
         name: 'autoPlay',
         type: 'boolean',
-        label: 'Play On Load',
-        hint: 'Start as soon as the page is opened, rather than waiting to be asked.',
+        label: 'پخش هنگام بارگیری',
+        hint: 'همین که صفحه باز شد شروع شود، به‌جای صبر برای درخواست.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       },
       {
         name: 'loop',
         type: 'boolean',
-        label: 'Loop',
-        hint: 'Start again on reaching the end.',
+        label: 'تکرار',
+        hint: 'پس از رسیدن به پایان از نو شروع شود.',
         default: false
       },
       {
         name: 'speed',
         type: 'number',
-        label: 'Speed',
-        hint: 'Playback rate. 2 plays twice as fast as it was recorded.',
+        label: 'سرعت',
+        hint: 'سرعت پخش. مقدار ۲ یعنی دو برابر سرعت ضبط‌شده.',
         default: 1
       },
       {
         name: 'idleTimeLimit',
         type: 'number',
-        label: 'Idle Time Limit',
-        hint: 'Cap the pauses in the recording at this many seconds. Empty keeps them as recorded.'
+        label: 'محدودهٔ زمان بی‌کاری',
+        hint: 'مکث‌های ضبط را حداکثر تا این تعداد ثانیه محدود می‌کند. خالی یعنی همان‌طور که ضبط شده بماند.'
       }
     ]
   }
@@ -166,6 +167,7 @@ export class BlockAsciinemaElement extends LitElement {
 
   constructor() {
     super()
+    this._locale = new BlockLocale(this)
     this.src = ''
     this.theme = 'asciinema'
     this.autoPlay = false
@@ -217,7 +219,7 @@ export class BlockAsciinemaElement extends LitElement {
       }
       return response
     } catch (err) {
-      this._error = `This recording could not be loaded from ${src} — ${err.message}`
+      this._error = this._locale.t(`This recording could not be loaded from ${src} — ${err.message}`, `این ضبط از ${src} بارگیری نشد — ${err.message}`)
       throw err
     }
   }
@@ -225,7 +227,7 @@ export class BlockAsciinemaElement extends LitElement {
   firstUpdated() {
     const src = this.src?.trim()
     if (!src) {
-      this._error = 'This player needs the address of a .cast recording.'
+      this._error = this._locale.t('This player needs the address of a .cast recording.', 'این پخش‌کننده به نشانی یک فایل ضبط .cast نیاز دارد.')
       return
     }
     /*

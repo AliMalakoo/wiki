@@ -1,26 +1,26 @@
 title: Remark42
-description: A small, self-hosted comment engine in Go. Anonymous or social sign-in, threaded replies, votes and an admin interface, with no database to run beside it.
+description: موتور نظر کوچک و خودمیزبان به زبان Go. ورود ناشناس یا اجتماعی، پاسخ‌های موضوعی، رأی و رابط مدیریت، بدون نیاز به پایگاه‌دادهٔ کناری.
 website: https://remark42.com
 icon: '/_assets/icons/ultraviolet-remark42.svg'
 requires: ['host', 'siteId']
 props:
   host:
     type: String
-    title: Server URL
+    title: نشانی سرور
     default: ''
-    hint: 'Publicly reachable URL of your Remark42 server, with the scheme and without a trailing slash, e.g. https://remark42.example.com'
+    hint: نشانی در دسترس عموم سرور Remark42 شما، با طرح و بدون اسلش پایانی، مثل https://remark42.example.com
     icon: dns
     order: 1
   siteId:
     type: String
-    title: Site ID
+    title: شناسهٔ سایت
     default: 'remark'
-    hint: The site identifier Remark42 was started with (its SITE environment variable).
+    hint: شناسهٔ سایتی که Remark42 با آن شروع شده است (متغیر محیطی SITE آن).
     icon: rename
     order: 2
   theme:
     type: String
-    title: Theme
+    title: پوسته
     default: 'light'
     enum:
       - 'light|Light'
@@ -29,8 +29,8 @@ props:
     order: 3
   maxShownComments:
     type: Number
-    title: Comments Shown
+    title: نظرهای نمایش‌داده‌شده
     default: 15
-    hint: How many comments are drawn before the reader has to ask for more.
+    hint: چند نظر پیش از درخواست خواننده برای موارد بیشتر رسم می‌شود.
     icon: list
     order: 4

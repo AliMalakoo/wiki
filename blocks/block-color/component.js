@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * Block Color
@@ -20,8 +21,8 @@ export class BlockColorElement extends LitElement {
   static definition = {
     block: 'color',
     version: '1.0.0',
-    name: 'Color',
-    description: 'A colour code in a line of text, with a swatch of the colour beside it.',
+    name: 'رنگ',
+    description: 'کد یک رنگ در متن، با نمونهٔ رنگ در کنار آن.',
     icon: 'fill-color',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -100,6 +101,7 @@ export class BlockColorElement extends LitElement {
     this._value = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -119,8 +121,8 @@ export class BlockColorElement extends LitElement {
       the style below.
     */
     if (!CSS.supports('color', this._value)) {
-      const shown = this._value || '(empty colour)'
-      return html`<span class="error" title="This is not a colour CSS can draw.">${shown}</span>`
+      const shown = this._value || this._locale.t('(empty colour)', '(رنگ خالی)')
+      return html`<span class="error" title=${this._locale.t('This is not a colour CSS can draw.', 'این مقداری نیست که CSS بتواند آن را نمایش دهد.')}>${shown}</span>`
     }
     return html`<span class="color"
       ><span class="swatch" style="--swatch: ${this._value}" aria-hidden="true"></span

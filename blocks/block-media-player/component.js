@@ -12,16 +12,16 @@ export class BlockMediaPlayerElement extends LitElement {
   static definition = {
     block: 'media-player',
     version: '1.0.0',
-    name: 'Media Player',
-    description: 'Plays an audio or video file inline.',
+    name: 'پخش‌کنندهٔ رسانه',
+    description: 'یک فایل صوتی یا ویدیویی را درجا پخش می‌کند.',
     icon: 'video-playlist',
     props: [
       {
         name: 'src',
         type: 'file',
         accept: 'audio/*,video/*',
-        label: 'Source URL',
-        hint: 'Path or URL of the audio or video file to play.',
+        label: 'نشانی منبع',
+        hint: 'مسیر یا نشانی فایل صوتی یا ویدیویی برای پخش.',
         required: true
       }
     ]

@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit'
 import { deflateRaw } from 'pako'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 import { webUrl } from '../shared/urls.js'
 
 /**
@@ -64,7 +65,7 @@ export class BlockDrawioElement extends LitElement {
     block: 'drawio',
     version: '1.0.0',
     name: 'Draw.io',
-    description: 'A diagram drawn in draw.io, stored as its own XML and edited on a canvas.',
+    description: 'نموداری که در draw.io کشیده شده است، به‌صورت XML خودش ذخیره می‌شود و روی بوم ویرایش می‌گردد.',
     icon: 'web-design',
     /*
       Fenced, and `xml` because that is what a draw.io document is — so an author reading the page
@@ -109,34 +110,34 @@ export class BlockDrawioElement extends LitElement {
         name: 'server',
         type: 'string',
         url: true,
-        label: 'Server',
-        hint: 'A self-hosted draw.io to draw and display with. The public diagrams.net services when left empty.'
+        label: 'سرور',
+        hint: 'یک draw.io خودمیزبان برای رسم و نمایش. خالی یعنی سرویس‌های عمومی diagrams.net.'
       },
       {
         name: 'height',
         type: 'number',
-        label: 'Height',
-        hint: 'How tall the diagram is, in pixels.',
+        label: 'ارتفاع',
+        hint: 'ارتفاع نمودار، به پیکسل.',
         default: 420
       },
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the diagram.'
+        label: 'زیرنویس',
+        hint: 'زیر نمودار نشان داده می‌شود.'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       },
       {
         name: 'static',
         type: 'boolean',
-        label: 'Static',
-        hint: 'Show the diagram as a still picture: no toolbar, zoom, tooltips or clickable links.',
+        label: 'ایستا',
+        hint: 'نمودار را به‌صورت تصویر ایستا نشان می‌دهد: بدون نوار ابزار، بزرگ‌نمایی، راهنما یا پیوند قابل کلیک.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       }
@@ -242,6 +243,7 @@ export class BlockDrawioElement extends LitElement {
       switches — which for a read-only diagram costs nothing, unlike doing the same to the editor.
     */
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   connectedCallback() {
@@ -308,7 +310,7 @@ export class BlockDrawioElement extends LitElement {
     if (!this._source) {
       return html`
         <div class="error">
-          This diagram is empty. Draw one with the Edit Content link above the block in the editor.
+          ${this._locale.t('This diagram is empty. Draw one with the Edit Content link above the block in the editor.', 'این نمودار خالی است. با پیوند ویرایش محتوا بالای بلوک در ویرایشگر یکی رسم کنید.')}
         </div>
       `
     }
@@ -316,8 +318,7 @@ export class BlockDrawioElement extends LitElement {
     if (!url) {
       return html`
         <div class="error">
-          ${this.server} is not a draw.io server this diagram can be shown from. It has to be an
-          http or https address on a host other than this wiki.
+          ${this._locale.t(`${this.server} is not a draw.io server this diagram can be shown from. It has to be an http or https address on a host other than this wiki.`, `${this.server} سرور draw.io معتبری نیست که این نمودار از آن نمایش داده شود. باید نشانی http یا https روی میزبانی غیر از این ویکی باشد.`)}
         </div>
       `
     }

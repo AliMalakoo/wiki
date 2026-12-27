@@ -30,8 +30,8 @@ export class BlockDiagramElement extends LitElement {
   static definition = {
     block: 'diagram',
     version: '1.0.0',
-    name: 'Diagram',
-    description: 'Draws a Mermaid diagram — flowchart, sequence, class, state, ER, gantt and more.',
+    name: 'نمودار',
+    description: 'نمودار Mermaid رسم می‌کند — فلوچارت، توالی، کلاس، حالت، ER، گانت و بیشتر.',
     icon: 'workflow',
     /*
       A fenced block, and not only for the syntax highlighting: markdown would otherwise have its way
@@ -58,21 +58,21 @@ flowchart LR
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the diagram.'
+        label: 'زیرنویس',
+        hint: 'زیر نمودار نشان داده می‌شود.'
       },
       {
         name: 'theme',
         type: 'select',
-        label: 'Theme',
+        label: 'پوسته',
         options: ['auto', 'default', 'dark', 'neutral', 'forest'],
-        hint: 'auto follows the light or dark theme the reader is using.',
+        hint: 'auto پوستهٔ روشن یا تیره‌ای را دنبال می‌کند که خواننده استفاده می‌کند.',
         default: 'auto'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       }
@@ -175,6 +175,7 @@ flowchart LR
         }
       }
     })
+    this._locale = new BlockLocale(this)
     /** The drawing being waited on, so a stale one cannot land after a newer one. */
     this._drawing = 0
     /** The source, and whether it came out of a fence. Both read from the body once, on first render. */
@@ -238,10 +239,10 @@ flowchart LR
         the fence, because a diagram that renders in every other tool and not here is nearly always a
         source markdown got to first — see `template`.
       */
-      this._error = `This diagram could not be drawn: ${err.message ?? err}`
+      this._error = this._locale.t(`This diagram could not be drawn: ${err.message ?? err}`, `این نمودار رسم نشد: ${err.message ?? err}`)
       if (!this._fenced) {
         this._error +=
-          '\n\nThe source has to go inside a fenced code block, or markdown rewrites it before this block sees it.'
+          this._locale.t('\n\nThe source has to go inside a fenced code block, or markdown rewrites it before this block sees it.', '\n\nمنبع باید داخل یک بلوک کد حصار‌دار باشد، وگرنه مارک‌داون پیش از رسیدن به این بلوک آن را بازنویسی می‌کند.')
       }
     }
   }

@@ -1,13 +1,13 @@
 title: Contentsquare
-description: Contentsquare, which Hotjar was renamed to, records how readers move through a page - heatmaps, session recordings and on-page surveys - rather than counting visits. Useful for finding the documentation nobody can follow.
+description: Contentsquare (که Hotjar به آن تغییر نام داد) حرکت خوانندگان روی صفحه را ضبط می‌کند — نقشهٔ حرارتی، ضبط نشست و نظرسنجی درجا — نه اینکه فقط بازدید بشمارد. برای یافتن مستنداتی که هیچ‌کس نمی‌تواند دنبال کند مفید است.
 website: https://contentsquare.com
 icon: '/_assets/icons/ultraviolet-contentsquare.svg'
 requires: ['siteId']
 props:
   siteId:
     type: Number
-    title: Site ID
+    title: شناسهٔ سایت
     default: 0
-    hint: The numeric site ID, found in the tracking code Contentsquare gives you. Still the Hotjar-style ID an existing account was set up with - the rename did not change how a site is installed.
+    hint: شناسهٔ عددی سایت، در کد رهگیری‌ای که Contentsquare به شما می‌دهد. هنوز همان شناسهٔ سبک Hotjar است که حساب موجود با آن راه افتاده — تغییر نام، شیوهٔ نصب سایت را عوض نکرده است.
     icon: 3d-touch
     order: 1

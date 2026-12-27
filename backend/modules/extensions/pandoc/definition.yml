@@ -1,8 +1,7 @@
 key: pandoc
 title: Pandoc
 description: >-
-  Converts between markup formats. Required to import content from other wikis and formats such as
-  MediaWiki, AsciiDoc, Textile or DocBook.
+  بین قالب‌های نشانه‌گذاری تبدیل می‌کند. برای ورود محتوا از ویکی‌ها و قالب‌های دیگر مثل MediaWiki، AsciiDoc، Textile یا DocBook لازم است.
 website: 'https://pandoc.org'
 detect:
   type: command

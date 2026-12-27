@@ -1,52 +1,52 @@
 title: Giscus
-description: Comments backed by GitHub Discussions, in the repository of your choice. Readers comment with their GitHub account, and every discussion stays in a repository you own.
+description: نظرهایی با پشتوانهٔ GitHub Discussions، در مخزن انتخابی شما. خوانندگان با حساب GitHub خود نظر می‌دهند و هر بحث در مخزنی می‌ماند که مال شماست.
 website: https://giscus.app
 icon: '/_assets/icons/ultraviolet-giscus.svg'
 requires: ['repo', 'repoId', 'categoryId']
 props:
   repo:
     type: String
-    title: Repository
+    title: مخزن
     default: ''
-    hint: 'Owner and name of the repository discussions are stored in, e.g. requarks/wiki. It must be public, with the giscus app installed and Discussions turned on.'
+    hint: مالک و نام مخزنی که بحث‌ها در آن ذخیره می‌شوند، مثل requarks/wiki. باید عمومی باشد، با برنامهٔ giscus نصب‌شده و Discussions روشن.
     icon: github
     order: 1
   repoId:
     type: String
-    title: Repository ID
+    title: شناسهٔ مخزن
     default: ''
-    hint: The repository identifier giscus.app generates for you, starting with R_.
+    hint: شناسهٔ مخزنی که giscus.app برای شما می‌سازد و با R_ شروع می‌شود.
     icon: rename
     order: 2
   category:
     type: String
-    title: Discussion Category
+    title: دستهٔ بحث
     default: 'Announcements'
-    hint: Name of the category new discussions are created in.
+    hint: نام دسته‌ای که بحث‌های تازه در آن ساخته می‌شوند.
     icon: list
     order: 3
   categoryId:
     type: String
-    title: Category ID
+    title: شناسهٔ دسته
     default: ''
-    hint: The category identifier giscus.app generates for you, starting with DIC_.
+    hint: شناسهٔ دسته‌ای که giscus.app برای شما می‌سازد و با DIC_ شروع می‌شود.
     icon: rename
     order: 4
   mapping:
     type: String
-    title: Page Mapping
+    title: نگاشت صفحه
     default: 'pathname'
     enum:
       - 'pathname|Page path'
       - 'url|Full page URL'
       - 'title|Page title'
       - 'og:title|Open Graph title'
-    hint: What ties a wiki page to its discussion. The page path is the stable choice; a page moved to another path starts a new discussion under any of them.
+    hint: چه چیزی صفحهٔ ویکی را به بحثش می‌بندد. مسیر صفحه انتخاب پایدار است؛ صفحه‌ای که به مسیر دیگری منتقل شود زیر هر گزینه‌ای بحث تازه‌ای آغاز می‌کند.
     icon: link
     order: 5
   theme:
     type: String
-    title: Theme
+    title: پوسته
     default: 'preferred_color_scheme'
     enum:
       - 'preferred_color_scheme|Follow the reader'
@@ -57,15 +57,15 @@ props:
     order: 6
   reactionsEnabled:
     type: Boolean
-    title: Reactions
+    title: واکنش‌ها
     default: true
-    hint: Show the reaction buttons for the discussion itself above the comments.
+    hint: دکمه‌های واکنش به خود بحث را بالای نظرها نشان می‌دهد.
     icon: apply
     order: 7
   lang:
     type: String
-    title: Language
+    title: زبان
     default: 'en'
-    hint: Two-letter code giscus draws its own interface in.
+    hint: کد دوحرفی زبانی که giscus رابط خودش را با آن می‌کشد.
     icon: geography
     order: 8

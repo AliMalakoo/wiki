@@ -1,8 +1,7 @@
 key: sharp
 title: Sharp
 description: >-
-  Processes and transforms images. Required to generate thumbnails of uploaded images, and used to
-  resize avatars and site assets such as logos.
+  تصاویر را پردازش و تبدیل می‌کند. برای ساخت بندانگشتی تصاویر آپلودشده لازم است و برای تغییر اندازهٔ آواتارها و دارایی‌های سایت مثل لوگوها استفاده می‌شود.
 website: 'https://sharp.pixelplumbing.com'
 # Detection: a declared optional dependency of the backend, so normally already in its node_modules
 detect:

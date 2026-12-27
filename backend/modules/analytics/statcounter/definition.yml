@@ -1,20 +1,20 @@
 title: StatCounter
-description: StatCounter is a long-running hosted analytics service with a free tier, reporting visitors, referrers and pages viewed. It adds a no-script pixel so visits without JavaScript are counted too.
+description: StatCounter سرویس میزبانی‌شدهٔ دیرپای تحلیل با طبقهٔ رایگان است که بازدیدکنندگان، ارجاع‌دهنده‌ها و صفحه‌های دیده‌شده را گزارش می‌کند. پیکسل بدون اسکریپت می‌افزاید تا بازدیدهای بدون JavaScript هم شمرده شوند.
 website: https://statcounter.com
 icon: '/_assets/icons/ultraviolet-statcounter.svg'
 requires: ['projectId', 'securityToken']
 props:
   projectId:
     type: Number
-    title: Project ID
+    title: شناسهٔ پروژه
     default: 0
-    hint: The numeric project ID, found in the code snippet StatCounter gives you.
+    hint: شناسهٔ عددی پروژه، در کد رهگیری StatCounter.
     icon: 3d-touch
     order: 1
   securityToken:
     type: String
-    title: Security Token
+    title: توکن امنیتی
     default: ''
-    hint: The token beside the project ID in the same snippet. It is public - it identifies the project rather than authenticating you.
+    hint: توکن کنار شناسهٔ پروژه در همان کد رهگیری. عمومی است — پروژه را شناسایی می‌کند نه اینکه شما را احراز هویت کند.
     icon: key
     order: 2

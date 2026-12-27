@@ -78,45 +78,44 @@ export class BlockTriCalendarEventsElement extends LitElement {
   static definition = {
     block: 'tri-calendar-events',
     version: '1.1.0',
-    name: 'Tri-Calendar Events',
-    description:
-      'A Jalali, Gregorian and Hijri month calendar. Each day links to its reusable event pages in all three calendars.',
+    name: 'رویدادهای سه‌تقویمی',
+    description: 'تقویم ماهانهٔ جلالی، میلادی و هجری. هر روز به صفحه‌های رویداد قابل‌استفادهٔ مجدد آن در هر سه تقویم پیوند می‌دهد.',
     icon: 'calendar',
     props: [
       {
         name: 'basePath',
         type: 'string',
-        label: 'Base Path',
-        hint: 'Where the event pages live, without a leading slash. Each calendar and the zero-padded month/day are appended: events/jalali/07/01.',
+        label: 'مسیر پایه',
+        hint: 'جایی که صفحه‌های رویداد زندگی می‌کنند، بدون اسلش آغازین. نام تقویم و ماه/روزِ صفرپدشده افزوده می‌شوند: events/jalali/07/01.',
         default: 'events'
       },
       {
         name: 'locale',
         type: 'string',
-        label: 'Locale',
-        hint: "The locale of the event pages, e.g. fa. The page being read's own locale when empty.",
+        label: 'زبان',
+        hint: "زبان صفحه‌های رویداد، مثل fa. خالی یعنی زبان خود صفحهٔ خوانده‌شده.",
         default: 'fa'
       },
       {
         name: 'dataPath',
         type: 'string',
-        label: 'Events Data Page',
-        hint: 'The page holding the events dataset as one JSON array in a code block, without a leading slash. Each entry is dated in one calendar; the panel lists the ones that fall on the selected day.',
+        label: 'صفحهٔ دادهٔ رویدادها',
+        hint: 'صفحه‌ای که دیتاست رویدادها را به‌صورت یک آرایهٔ JSON در بلوک کد نگه می‌دارد، بدون اسلش آغازین. هر ورودی در یک تقویم تاریخ دارد و پنل آن‌هایی را فهرست می‌کند که روی روز گزینش‌شده می‌افتند.',
         default: 'events-data'
       },
       {
         name: 'checkExistence',
         type: 'boolean',
-        label: 'Check Pages Exist',
-        hint: 'Ask the wiki whether each event page is written, and show a muted "not yet written" state for the ones that are not. Links stay visible while checking and whenever a check fails.',
+        label: 'بررسی وجود صفحه‌ها',
+        hint: 'از ویکی می‌پرسد آیا هر صفحهٔ رویداد نوشته شده است، و برای آن‌هایی که نیستند حالت کم‌رنگ «هنوز نوشته نشده» نشان می‌دهد. پیوندها هنگام بررسی و هرگاه بررسی شکست بخورد پیداست.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       },
       {
         name: 'openInNewTab',
         type: 'boolean',
-        label: 'Open In New Tab',
-        hint: 'Open event pages in a new tab instead of navigating this one.',
+        label: 'باز کردن در زبانهٔ جدید',
+        hint: 'صفحه‌های رویداد را در زبانهٔ جدید باز می‌کند به‌جای ناوبری همین زبانه.',
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       }

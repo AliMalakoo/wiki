@@ -50,6 +50,7 @@ import '@mathjax/src/js/input/tex/upgreek/UpgreekConfiguration.js'
 import '@mathjax/src/js/input/tex/verb/VerbConfiguration.js'
 
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 const PACKAGES = [
   'base',
@@ -151,8 +152,7 @@ export class BlockMathjaxElement extends LitElement {
     block: 'mathjax',
     version: '1.0.0',
     name: 'MathJax',
-    description:
-      'Typesets a TeX formula, including chemical equations written with mhchem — \\ce{} and \\pu{}.',
+    description: 'فرمول TeX را تایپ‌ست می‌کند، از جمله معادله‌های شیمیایی نوشته‌شده با mhchem — \\ce{} و \\pu{}.',
     icon: 'sigma',
     /*
       Fenced, and not as a nicety: TeX is made of the characters markdown reads as its own. A lone
@@ -175,13 +175,13 @@ x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the formula.'
+        label: 'زیرنویس',
+        hint: 'زیر فرمول نشان داده می‌شود.'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['center', 'left'],
         default: 'center'
       },
@@ -312,6 +312,7 @@ x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -333,11 +334,11 @@ x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
       this._error = ''
     } catch (err) {
       this._svg = ''
-      this._error = `This formula could not be typeset: ${err.message ?? err}`
+      this._error = this._locale.t(`This formula could not be typeset: ${err.message ?? err}`, `این فرمول تایپ‌ست نشد: ${err.message ?? err}`)
       // -> An inline formula has no fence to be in; markdown already kept its source as typed
       if (!fenced && !this.inline) {
         this._error +=
-          '\n\nThe source has to go inside a fenced code block, or markdown rewrites it before this block sees it.'
+          this._locale.t('\n\nThe source has to go inside a fenced code block, or markdown rewrites it before this block sees it.', '\n\nمنبع باید داخل یک بلوک کد حصار‌دار باشد، وگرنه مارک‌داون پیش از رسیدن به این بلوک آن را بازنویسی می‌کند.')
       }
     }
   }
@@ -353,8 +354,8 @@ x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
     this._source = source
     if (!source) {
       this._error = this.inline
-        ? 'This formula is empty.'
-        : 'This formula is empty. Its TeX source goes in the body of the block, inside a fenced code block.'
+        ? this._locale.t('This formula is empty.', 'این فرمول خالی است.')
+        : this._locale.t('This formula is empty. Its TeX source goes in the body of the block, inside a fenced code block.', 'این فرمول خالی است. منبع TeX آن باید در بدنهٔ بلوک، داخل یک بلوک کد حصار‌دار باشد.')
       return
     }
     this._typeset(source, Boolean(fence))
@@ -365,7 +366,7 @@ x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
       if (!this._error) {
         return unsafeSVG(this._svg)
       }
-      const shown = this._source || '(empty formula)'
+      const shown = this._source || this._locale.t('(empty formula)', '(فرمول خالی)')
       return html`<span class="error-inline" title=${this._error}>${shown}</span>`
     }
     if (this._error) {

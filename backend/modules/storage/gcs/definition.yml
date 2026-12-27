@@ -2,7 +2,7 @@ key: gcs
 title: Google Cloud Storage
 icon: '/_assets/icons/ultraviolet-google.svg'
 banner: '/_assets/storage/gcs.jpg'
-description: Google Cloud Storage is an online file storage web service for storing and accessing data on Google Cloud Platform infrastructure.
+description: Google Cloud Storage سرویس وب ذخیره‌سازی پروندهٔ آنلاین برای ذخیره و دسترسی به داده روی زیرساخت Google Cloud Platform است.
 assetDelivery:
   isDirectAccessSupported: true
 contentTypes:
@@ -10,14 +10,14 @@ contentTypes:
 props:
   projectId:
     type: String
-    title: Project ID
+    title: شناسهٔ پروژه
     default: ''
-    hint: The project ID from the Google Cloud console, e.g. grape-spaceship-123. Optional when the credentials below name one.
+    hint: شناسهٔ پروژه از کنسول Google Cloud، مثل grape-spaceship-123. وقتی اعتبارنامه‌های زیر یکی را نام می‌برند اختیاری است.
     icon: 3d-touch
     order: 1
   credentialsJSON:
     type: String
-    title: JSON Credentials
+    title: اعتبارنامه‌های JSON
     default: ''
     hint: Contents of the JSON key file for a service account with Storage Object Admin on the bucket. Required, unless "Allow Use of Local Credentials / Environment Variables" is on under Admin → Security → Storage. Then leaving it empty uses Application Default Credentials - a workload identity on GKE or Cloud Run, or the GOOGLE_APPLICATION_CREDENTIALS file - and other kinds of JSON credentials than a service account key are accepted too.
     icon: key
@@ -26,23 +26,23 @@ props:
     order: 2
   bucket:
     type: String
-    title: Bucket Name
+    title: نام باکت
     default: ''
-    hint: The bucket to store content in. It must already exist - this target will not create it.
+    hint: باکتی که محتوا در آن ذخیره می‌شود. باید از قبل موجود باشد - این هدف آن را نمی‌سازد.
     icon: open-box
     order: 3
   pathPrefix:
     type: String
-    title: Path Prefix
+    title: پیشوند مسیر
     default: ''
-    hint: Store content under this folder inside the bucket rather than at its root, e.g. wiki or apps/docs. Leave empty for the root.
+    hint: محتوا را زیر این پوشه درون باکت ذخیره می‌کند نه در ریشه‌اش، مثل wiki یا apps/docs. برای ریشه خالی بگذارید.
     icon: symlink-directory
     order: 4
   storageClass:
     type: String
-    title: Storage Class
+    title: کلاس ذخیره‌سازی
     default: STANDARD
-    hint: What new objects are stored as. The colder classes cost less to keep and more to read, and charge for a minimum storage duration.
+    hint: اشیای تازه به‌صورت چه ذخیره می‌شوند. کلاس‌های سردتر هزینهٔ نگهداری کمتر و خواندن بیشتر دارند و برای حداقل مدت ذخیره‌سازی هزینه می‌گیرند.
     icon: scan-stock
     order: 5
     enum:
@@ -52,6 +52,6 @@ props:
       - ARCHIVE|Archive
 actions:
   exportAll:
-    label: Export Everything
+    label: صدور همه‌چیز
     hint: Write a copy of every page and asset this target is configured to hold to the bucket, overwriting whatever is already there. Nothing in the database is changed and nothing is moved, so this is how content created before the target was enabled gets onto it.
     icon: this-way-up

@@ -1,6 +1,6 @@
 key: local
-title: Local Database
-description: Built-in authentication for Wiki.js
+title: پایگاه‌دادهٔ محلی
+description: احراز هویت داخلی Wiki.js
 author: requarks.io
 logo: https://static.requarks.io/logo/wikijs.svg
 icon: /_assets/icons/ultraviolet-data-protection.svg
@@ -11,25 +11,25 @@ usernameType: email
 props:
   enforceTfa:
     type: Boolean
-    title: Enforce Two-Factor Authentication
-    hint: Users will be required to set up 2FA the first time they login, and cannot turn it off afterwards.
+    title: الزام احراز هویت دومرحله‌ای
+    hint: کاربران هنگام نخستین ورود به راه‌اندازی احراز هویت دومرحله‌ای ملزم می‌شوند و پس از آن نمی‌توانند آن را خاموش کنند.
     icon: pin-pad
     default: false
   emailValidation:
     type: Boolean
-    title: Email Validation
-    hint: Send a verification email with a validation link when somebody registers, and refuse them a login until they follow it. Requires a configured mail server — registration is refused outright without one.
+    title: تأیید ایمیل
+    hint: هنگام ثبت‌نام ایمیل تأییدی با پیوند اعتبارسنجی می‌فرستد و تا دنبال کردنش ورود را رد می‌کند. به سرور ایمیل پیکربندی‌شده نیاز دارد — بدون آن ثبت‌نام کاملاً رد می‌شود.
     icon: received
     default: true
   allowPasswordChange:
     type: Boolean
-    title: Allow Password Change
-    hint: Users can change their own password from their profile page. Turn this off where passwords are set by an administrator, or where the account's password is managed somewhere else.
+    title: اجازهٔ تغییر گذرواژه
+    hint: کاربران می‌توانند گذرواژهٔ خود را از صفحهٔ پروفایل عوض کنند. آنجا که گذرواژه‌ها را مدیر می‌گذارد، یا گذرواژهٔ حساب جای دیگری مدیریت می‌شود، خاموشش کنید.
     icon: password
     default: true
   allowForgotPassword:
     type: Boolean
-    title: Allow Forgot Password
-    hint: Users who have forgotten their password can request a reset link by email from the login screen. Turn this off where passwords are handed out rather than chosen.
+    title: اجازهٔ بازیابی گذرواژه
+    hint: کاربرانی که گذرواژه‌شان را فراموش کرده‌اند می‌توانند از صفحهٔ ورود پیوند بازیابی با ایمیل درخواست کنند. آنجا که گذرواژه‌ها داده می‌شوند نه انتخاب، خاموشش کنید.
     icon: password-reset
     default: true

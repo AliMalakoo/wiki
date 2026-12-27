@@ -1,8 +1,7 @@
 key: git
 title: Git
 description: >-
-  Distributed version control system. Required for the Git storage module to synchronize content with
-  a remote repository.
+  سامانهٔ کنترل نسخهٔ توزیع‌شده. برای اینکه ماژول ذخیره‌سازی Git محتوا را با مخزن دور همگام کند لازم است.
 website: 'https://git-scm.com'
 # Detection: a `git` executable somewhere on PATH
 detect:

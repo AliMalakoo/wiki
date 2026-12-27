@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit'
 import { deflateRaw } from 'pako'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /** The default server, which is the one PlantUML runs for everybody. */
 const DEFAULT_SERVER = 'https://www.plantuml.com/plantuml'
@@ -52,8 +53,7 @@ export class BlockPlantumlElement extends LitElement {
     block: 'plantuml',
     version: '1.0.0',
     name: 'PlantUML',
-    description:
-      'Draws a PlantUML diagram — sequence, class, state, activity, mindmap, gantt and the rest.',
+    description: 'نمودار PlantUML رسم می‌کند — توالی، کلاس، حالت، فعالیت، نقشهٔ ذهن، گانت و بقیه.',
     icon: 'polyline',
     /*
       Fenced, and named `plantuml` so the source is what it says it is. The fence is also what keeps
@@ -90,8 +90,8 @@ Bob --> Alice : hi
         name: 'server',
         type: 'string',
         url: true,
-        label: 'Server',
-        hint: 'PlantUML server to draw with. The public one when left empty.',
+        label: 'سرور',
+        hint: 'سرور PlantUML برای رسم. خالی یعنی سرور عمومی.',
         // -> Written out rather than taken from DEFAULT_SERVER above: the manifest is read out of this
         //    file's syntax tree at build time, where a name is just a name
         default: 'https://www.plantuml.com/plantuml'
@@ -99,21 +99,21 @@ Bob --> Alice : hi
       {
         name: 'format',
         type: 'select',
-        label: 'Format',
+        label: 'قالب',
         options: ['svg', 'png'],
-        hint: 'svg stays sharp at any size; png is there for a server with svg switched off.',
+        hint: 'svg در هر اندازه‌ای واضح می‌ماند؛ png برای سروری است که svg آن خاموش است.',
         default: 'svg'
       },
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the diagram.'
+        label: 'زیرنویس',
+        hint: 'زیر نمودار نشان داده می‌شود.'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       }
@@ -227,6 +227,7 @@ Bob --> Alice : hi
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -258,18 +259,18 @@ Bob --> Alice : hi
   async _explain(url) {
     // -> Resolved against the page, since a server may perfectly well be a path on this wiki
     const absolute = new URL(url, window.location.href)
-    this._error = `The diagram could not be drawn by ${absolute.origin}.`
+    this._error = this._locale.t(`The diagram could not be drawn by ${absolute.origin}.`, `نمودار توسط ${absolute.origin} رسم نشد.`)
     try {
       const response = await fetch(absolute)
       const reason = response.headers.get('x-plantuml-diagram-error')
       if (reason) {
-        this._error = `PlantUML could not read this diagram: ${reason}`
+        this._error = this._locale.t(`PlantUML could not read this diagram: ${reason}`, `PlantUML این نمودار را نخواند: ${reason}`)
       } else if (!response.ok) {
-        this._error = `The server answered ${response.status} ${response.statusText} for this diagram.`
+        this._error = this._locale.t(`The server answered ${response.status} ${response.statusText} for this diagram.`, `سرور برای این نمودار پاسخ ${response.status} ${response.statusText} داد.`)
       }
     } catch {
       // -> Unreachable, blocked, or simply not a PlantUML server; the message above says as much
-      this._error += ' Check the server address, and that the page may reach it.'
+      this._error += this._locale.t(' Check the server address, and that the page may reach it.', ' نشانی سرور و دسترسی صفحه به آن را بررسی کنید.')
     }
   }
 
@@ -281,13 +282,17 @@ Bob --> Alice : hi
     const fence = this.querySelector('pre')
     const source = ((fence ?? this).textContent ?? '').trim()
     if (!source) {
-      this._error =
-        'This diagram is empty. Its source goes in the body of the block, inside a ```plantuml fence.'
+      this._error = this._locale.t(
+        'This diagram is empty. Its source goes in the body of the block, inside a ```plantuml fence.',
+        'این نمودار خالی است. منبع آن باید در بدنهٔ بلوک، داخل حصار plantuml باشد.'
+      )
       if (this.querySelector('img')) {
         // -> The renderer's own PlantUML option claims that fence and draws it before this block is
         //    ever built, leaving an image where the source should be
-        this._error +=
-          '\n\nThe PlantUML option in the markdown editor settings is on, and it has already turned this fence into a diagram of its own. Switch it off to draw through this block.'
+        this._error += this._locale.t(
+          '\n\nThe PlantUML option in the markdown editor settings is on, and it has already turned this fence into a diagram of its own. Switch it off to draw through this block.',
+          '\n\nگزینهٔ PlantUML در تنظیمات ویرایشگر مارک‌داون روشن است و این حصار را خودش به نمودار تبدیل کرده است. برای رسم از راه این بلوک، آن را خاموش کنید.'
+        )
       }
       return
     }
@@ -311,7 +316,7 @@ Bob --> Alice : hi
         <div class="sheet">
           <img
             src="${this._src}"
-            alt="${this.caption || 'PlantUML diagram'}"
+            alt="${this.caption || this._locale.t('PlantUML diagram', 'نمودار PlantUML')}"
             @error="${() => this._explain(this._src)}" />
         </div>
         ${this.caption ? html`<div class="caption">${this.caption}</div>` : null}

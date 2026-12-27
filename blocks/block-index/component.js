@@ -3,6 +3,7 @@ import { styleMap } from 'lit/directives/style-map.js'
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js'
 import { fetchIcon, iconImageUrl } from '../shared/icons.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * An attribute that means "off" when it says so.
@@ -83,100 +84,100 @@ export class BlockIndexElement extends LitElement {
   static definition = {
     block: 'index',
     version: '1.0.0',
-    name: 'Index',
-    description: 'Displays a list of pages contained in a folder.',
+    name: 'فهرست',
+    description: 'فهرست صفحه‌های درون یک پوشه را نشان می‌دهد.',
     icon: 'index',
     props: [
       {
         name: 'path',
         type: 'folder',
-        label: 'Path',
-        hint: 'Folder to list pages from, without a leading slash. Empty means the site root.'
+        label: 'مسیر',
+        hint: 'پوشه‌ای که صفحه‌هایش فهرست می‌شود، بدون اسلش آغازین. خالی یعنی ریشهٔ سایت.'
       },
       {
         name: 'tags',
         type: 'string',
-        label: 'Tags',
-        hint: 'Comma-separated list of tags a page must carry.'
+        label: 'برچسب‌ها',
+        hint: 'فهرست جداشده با ویرگولِ برچسب‌هایی که صفحه باید داشته باشد.'
       },
       {
         name: 'limit',
         type: 'number',
-        label: 'Limit',
-        hint: 'Maximum number of pages to list.',
+        label: 'محدودیت',
+        hint: 'بیشینهٔ تعداد صفحه‌های فهرست‌شده.',
         default: 10
       },
       {
         name: 'orderBy',
         type: 'select',
-        label: 'Order By',
+        label: 'مرتب‌سازی بر اساس',
         options: ['title', 'fileName', 'createdAt', 'updatedAt'],
         default: 'title'
       },
       {
         name: 'orderByDirection',
         type: 'select',
-        label: 'Direction',
+        label: 'جهت',
         options: ['asc', 'desc'],
         default: 'asc'
       },
       {
         name: 'depth',
         type: 'number',
-        label: 'Depth',
-        hint: 'How many folders below the path to include. 0 is the folder itself.',
+        label: 'عمق',
+        hint: 'چند پوشهٔ زیر مسیر دربرگرفته شود. مقدار ۰ یعنی خود پوشه.',
         default: 0
       },
       {
         name: 'columns',
         type: 'select',
-        label: 'Columns',
+        label: 'ستون‌ها',
         options: ['1', '2', '3'],
-        hint: 'Most columns to lay the pages out in. Narrower screens use fewer.',
+        hint: 'بیشینهٔ ستون‌های چیدمان صفحه‌ها. صفحه‌های باریک‌تر کمتر استفاده می‌کنند.',
         default: '2'
       },
       {
         name: 'showIcons',
         type: 'boolean',
-        label: 'Show Icons',
-        hint: "Draw each page's icon to the left of its title.",
+        label: 'نمایش آیکن‌ها',
+        hint: "آیکن هر صفحه را سمت چپ عنوانش رسم می‌کند.",
         // -> Stated, so that a toggle switched on and then off again writes nothing into the page
         default: false
       },
       {
         name: 'usePageColors',
         type: 'boolean',
-        label: 'Use Page Colors',
-        hint: "Draw each page in the color chosen in its properties. Off, every page uses the site's primary color.",
+        label: 'استفاده از رنگ صفحه‌ها',
+        hint: "هر صفحه را با رنگ انتخاب‌شده در ویژگی‌هایش رسم می‌کند. خاموش یعنی همهٔ صفحه‌ها از رنگ اصلی سایت استفاده می‌کنند.",
         // -> True, which the `boolean` converter above is what makes safe: see the note on `props`
         default: true
       },
       {
         name: 'colorfulBorder',
         type: 'boolean',
-        label: 'Colorful Border',
-        hint: "Draw each page's left border in its color at all times, rather than only on hover.",
+        label: 'حاشیهٔ رنگی',
+        hint: "حاشیهٔ چپ هر صفحه را همیشه با رنگ خودش رسم می‌کند، نه فقط هنگام گذر نشانگر.",
         default: false
       },
       {
         name: 'showTags',
         type: 'boolean',
-        label: 'Show Page Tags',
-        hint: "List each page's tags under its title.",
+        label: 'نمایش برچسب صفحه‌ها',
+        hint: "برچسب‌های هر صفحه را زیر عنوانش فهرست می‌کند.",
         default: false
       },
       {
         name: 'showLastUpdated',
         type: 'boolean',
-        label: 'Show Last Updated',
-        hint: 'Show when each page was last updated, under its title.',
+        label: 'نمایش آخرین بروزرسانی',
+        hint: 'زمان آخرین بروزرسانی هر صفحه را زیر عنوانش نشان می‌دهد.',
         default: false
       },
       {
         name: 'noResultMsg',
         type: 'string',
-        label: 'Empty Message',
-        hint: 'Shown when the query matches no pages.',
+        label: 'پیام خالی',
+        hint: 'وقتی هیچ صفحه‌ای با جستجو جور نشود نشان داده می‌شود.',
         default: 'No pages matching your query.'
       }
     ]
@@ -252,9 +253,9 @@ export class BlockIndexElement extends LitElement {
       li {
         background-color: #fafafa;
         background-image: linear-gradient(to bottom, #fff, #fafafa);
-        border-right: 1px solid rgba(0, 0, 0, 0.05);
+        border-inline-end: 1px solid rgba(0, 0, 0, 0.05);
         border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        border-left: 5px solid rgba(0, 0, 0, 0.1);
+        border-inline-start: 5px solid rgba(0, 0, 0, 0.1);
         box-shadow: 0 3px 8px 0 rgba(116, 129, 141, 0.1);
         padding: 0;
         border-radius: 5px;
@@ -266,9 +267,9 @@ export class BlockIndexElement extends LitElement {
       :host([dark]) li {
         background-color: #222;
         background-image: linear-gradient(to bottom, #161b22, #0d1117);
-        border-right: 1px solid rgba(0, 0, 0, 0.5);
+        border-inline-end: 1px solid rgba(0, 0, 0, 0.5);
         border-bottom: 1px solid rgba(0, 0, 0, 0.5);
-        border-left: 5px solid rgba(255, 255, 255, 0.2);
+        border-inline-start: 5px solid rgba(255, 255, 255, 0.2);
         box-shadow: 0 3px 8px 0 rgba(0, 0, 0, 0.25);
       }
       /* -> background-color is the faint tint the gradient lets through at its foot; the dark one is opaque */
@@ -431,7 +432,7 @@ export class BlockIndexElement extends LitElement {
         width: 32px;
         position: absolute;
         top: 50%;
-        right: 16px;
+        inset-inline-end: 16px;
         transform: translateY(-50%);
         pointer-events: none;
       }
@@ -566,6 +567,7 @@ export class BlockIndexElement extends LitElement {
     this.showLastUpdated = false
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   async connectedCallback() {
@@ -692,7 +694,7 @@ export class BlockIndexElement extends LitElement {
             })}
           </ul>
         `
-      : html` <div class="no-links">${this.noResultMsg}</div> `
+      : html` <div class="no-links">${this.noResultMsg === 'No pages matching your query.' ? this._locale.t('No pages matching your query.', 'صفحه‌ای مطابق جستجوی شما یافت نشد.') : this.noResultMsg}</div> `
   }
 
   /*

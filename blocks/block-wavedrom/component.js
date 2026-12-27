@@ -8,6 +8,7 @@ import narrowerSkin from 'wavedrom/skins/narrower.js'
 import lowkeySkin from 'wavedrom/skins/lowkey.js'
 import darkSkin from 'wavedrom/skins/dark.js'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * Every skin a timing diagram may ask for in its `config.skin`, by name.
@@ -36,31 +37,39 @@ let drawingCount = 0
  *
  * @returns {{ source?: object, error?: string }}
  */
-function parseSource(text) {
+function parseSource(text, fa = false) {
   let source
   try {
     source = JSON5.parse(text)
   } catch (err) {
     return {
-      error: `This diagram could not be read: ${err.message ?? err}\n\nThe source is read as data (JSON5) and never run, so a diagram built by a function has to be written out.`
+      error: fa
+        ? `این نمودار خوانده نشد: ${err.message ?? err}\n\nمنبع به‌عنوان داده (JSON5) خوانده می‌شود و هرگز اجرا نمی‌گردد، پس نموداری که با تابع ساخته شده باید نوشته شود.`
+        : `This diagram could not be read: ${err.message ?? err}\n\nThe source is read as data (JSON5) and never run, so a diagram built by a function has to be written out.`
     }
   }
   if (Object.prototype.toString.call(source) !== '[object Object]') {
     return {
-      error:
-        'This diagram could not be read: its source has to be one object, such as { signal: [ … ] }.'
+      error: fa
+        ? 'این نمودار خوانده نشد: منبع آن باید یک شیء باشد، مثل { signal: [ … ] }.'
+        : 'This diagram could not be read: its source has to be one object, such as { signal: [ … ] }.'
     }
   }
   for (const key of ['signal', 'assign', 'reg']) {
     if (key in source) {
       return Array.isArray(source[key])
         ? { source }
-        : { error: `This diagram could not be read: "${key}" has to be a list, written [ … ].` }
+        : {
+            error: fa
+              ? `این نمودار خوانده نشد: "${key}" باید یک فهرست باشد، به‌صورت [ … ].`
+              : `This diagram could not be read: "${key}" has to be a list, written [ … ].`
+          }
     }
   }
   return {
-    error:
-      'This diagram could not be read: it needs a "signal" list (a timing diagram), a "reg" list (a register map) or an "assign" list (a logic schematic).'
+    error: fa
+      ? 'این نمودار خوانده نشد: به فهرست "signal" (نمودار زمان‌بندی)، فهرست "reg" (نقشهٔ ثبات) یا فهرست "assign" (طرح منطقی) نیاز دارد.'
+      : 'This diagram could not be read: it needs a "signal" list (a timing diagram), a "reg" list (a register map) or an "assign" list (a logic schematic).'
   }
 }
 
@@ -77,8 +86,7 @@ export class BlockWavedromElement extends LitElement {
     block: 'wavedrom',
     version: '1.0.0',
     name: 'WaveDrom',
-    description:
-      'Draws digital timing diagrams, register and bitfield maps, and logic schematics from WaveJSON.',
+    description: 'نمودارهای زمان‌بندی دیجیتال، نقشه‌های ثبات و بیت‌فیلد، و طرح‌های منطقی را از WaveJSON رسم می‌کند.',
     icon: 'circuit',
     /*
       A fenced block, for the same reason as `block-diagram`: markdown would otherwise have its way
@@ -101,13 +109,13 @@ export class BlockWavedromElement extends LitElement {
       {
         name: 'caption',
         type: 'string',
-        label: 'Caption',
-        hint: 'Shown under the diagram.'
+        label: 'زیرنویس',
+        hint: 'زیر نمودار نشان داده می‌شود.'
       },
       {
         name: 'align',
         type: 'select',
-        label: 'Alignment',
+        label: 'تراز',
         options: ['left', 'center'],
         default: 'left'
       }
@@ -199,6 +207,7 @@ export class BlockWavedromElement extends LitElement {
 
   constructor() {
     super()
+    this._locale = new BlockLocale(this)
     this.caption = ''
     this.align = 'left'
     this._svg = ''
@@ -224,7 +233,7 @@ export class BlockWavedromElement extends LitElement {
    * Draw the source, or say why it could not be drawn.
    */
   _draw() {
-    const { source, error } = parseSource(this._source)
+    const { source, error } = parseSource(this._source, this._locale.fa)
     if (error) {
       this._svg = ''
       this._error = error
@@ -264,7 +273,7 @@ export class BlockWavedromElement extends LitElement {
       this._error = ''
     } catch (err) {
       this._svg = ''
-      this._error = `This diagram could not be drawn: ${err.message ?? err}`
+      this._error = this._locale.t(`This diagram could not be drawn: ${err.message ?? err}`, `این نمودار رسم نشد: ${err.message ?? err}`)
     }
   }
 

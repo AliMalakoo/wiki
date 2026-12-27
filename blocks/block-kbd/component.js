@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit'
 import { DarkMode } from '../shared/theme.js'
+import { BlockLocale } from '../shared/locale.js'
 
 /**
  * What a key is called, by what an author may type for it (lowercased), on each kind of keyboard.
@@ -46,6 +47,19 @@ const COMMON_KEYS = {
   escape: ['Esc', 'Escape']
 }
 
+const FA_SPOKEN = {
+  Command: 'فرمان',
+  Control: 'کنترل',
+  Option: 'آلت',
+  Alt: 'آلت',
+  Shift: 'شیفت',
+  Windows: 'ویندوز',
+  Up: 'بالا',
+  Down: 'پایین',
+  Left: 'چپ',
+  Right: 'راست',
+  Escape: 'اسکیپ'
+}
 /** Whether the reader is on an Apple keyboard. */
 function onApple() {
   const platform = navigator.userAgentData?.platform ?? navigator.platform ?? ''
@@ -86,9 +100,8 @@ export class BlockKbdElement extends LitElement {
   static definition = {
     block: 'kbd',
     version: '1.0.0',
-    name: 'Keyboard Shortcut',
-    description:
-      "A keyboard shortcut in a line of text, drawn as keys for the reader's own keyboard.",
+    name: 'میانبر صفحه‌کلید',
+    description: "میانبر صفحه‌کلیدی در متن، که به‌صورت کلیدهایی برای صفحه‌کلید خودِ خواننده رسم می‌شود.",
     icon: 'enter-key',
     inline: true,
     // -> The value an editor starts it with, between the brackets
@@ -97,13 +110,13 @@ export class BlockKbdElement extends LitElement {
       {
         name: 'platform',
         type: 'select',
-        label: 'Keyboard',
-        hint: 'Whose keys are drawn. On a Mac, Ctrl is shown as ⌘ and Alt as ⌥; write Control for the Mac Control key itself.',
+        label: 'صفحه‌کلید',
+        hint: 'کلیدهای چه کسی رسم می‌شوند. روی مک، Ctrl به‌صورت ⌘ و Alt به‌صورت ⌥ نشان داده می‌شود؛ برای خود کلید Control مک بنویسید Control.',
         options: [
-          { label: "The reader's", value: 'auto' },
-          { label: 'Mac', value: 'mac' },
-          { label: 'Windows / Linux', value: 'pc' },
-          { label: 'As written', value: 'none' }
+          { label: "خواننده", value: 'auto' },
+          { label: 'مک', value: 'mac' },
+          { label: 'ویندوز / لینوکس', value: 'pc' },
+          { label: 'همان‌طور که نوشته شده', value: 'none' }
         ],
         default: 'auto'
       }
@@ -185,6 +198,7 @@ export class BlockKbdElement extends LitElement {
     this._source = ''
     // -> Puts `dark` on this element for the styles above to key off
     this._darkMode = new DarkMode(this)
+    this._locale = new BlockLocale(this)
   }
 
   /**
@@ -205,7 +219,7 @@ export class BlockKbdElement extends LitElement {
     const known =
       (apple ? APPLE_KEYS : PC_KEYS)[name.toLowerCase()] ?? COMMON_KEYS[name.toLowerCase()]
     if (known) {
-      return known
+      return this._locale.fa ? [known[0], FA_SPOKEN[known[1]] ?? known[1]] : known
     }
     // -> Capitalised, as every keycap prints it: `p` is P, and `enter` is Enter
     const shown = name[0].toUpperCase() + name.slice(1)
@@ -215,13 +229,13 @@ export class BlockKbdElement extends LitElement {
   render() {
     const chords = this._source.split(/\s+/).filter(Boolean).map(parseChord)
     if (chords.every((keys) => keys.length < 1)) {
-      return html`<span class="error" title="This shortcut names no keys.">(empty shortcut)</span>`
+      return html`<span class="error" title=${this._locale.t('This shortcut names no keys.', 'این میانبر کلیدی نام نمی‌برد.')}>${this._locale.t('(empty shortcut)', '(میانبر خالی)')}</span>`
     }
     const apple = this.platform === 'mac' || (this.platform === 'auto' && onApple())
     const drawn = chords.map((keys) => keys.map((key) => this._key(key, apple)))
     // -> Apple prints a chord as its symbols run together, ⌘⇧P; everybody else joins them with +
     const joiner = apple && this.platform !== 'none' ? null : html`<span class="plus">+</span>`
-    const spoken = drawn.map((keys) => keys.map(([, name]) => name).join(' ')).join(', then ')
+    const spoken = drawn.map((keys) => keys.map(([, name]) => name).join(' ')).join(this._locale.t(', then ', '، سپس '))
 
     return html`<kbd class="shortcut" aria-label=${spoken}
       >${drawn.map(

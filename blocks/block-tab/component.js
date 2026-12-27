@@ -27,8 +27,8 @@ export class BlockTabElement extends HTMLElement {
   static definition = {
     block: 'tab',
     version: '1.0.0',
-    name: 'Tab',
-    description: 'One panel of a set of tabs.',
+    name: 'زبانه',
+    description: 'یک پنل از مجموعهٔ زبانه‌ها.',
     icon: 'subtitles',
     container: true,
     isChild: true,
@@ -36,8 +36,8 @@ export class BlockTabElement extends HTMLElement {
       {
         name: 'label',
         type: 'string',
-        label: 'Label',
-        hint: 'What the tab is called in the strip.',
+        label: 'برچسب',
+        hint: 'نام زبانه در نوار.',
         required: true
       },
       {
@@ -47,8 +47,8 @@ export class BlockTabElement extends HTMLElement {
         */
         name: 'icon',
         type: 'icon',
-        label: 'Icon',
-        hint: 'Iconify reference drawn to the left of the label, e.g. mdi:language-python.'
+        label: 'آیکن',
+        hint: 'ارجاع آیکن آیکنیفای که سمت چپ برچسب رسم می‌شود، مثل mdi:language-python.'
       },
       {
         /*
@@ -59,17 +59,17 @@ export class BlockTabElement extends HTMLElement {
         */
         name: 'header',
         type: 'select',
-        label: 'Header Level',
-        hint: 'Lists this tab in the page contents under its label, at the level chosen. A reader clicking it there opens the tab.',
+        label: 'سطح سرعنوان',
+        hint: 'این زبانه را در فهرست صفحه زیر برچسبش، در سطح انتخاب‌شده، فهرست می‌کند. خواننده‌ای که آنجا رویش کلیک کند زبانه را باز می‌کند.',
         default: '',
         options: [
-          { label: 'Normal', value: '' },
-          { label: 'Heading 1', value: '1' },
-          { label: 'Heading 2', value: '2' },
-          { label: 'Heading 3', value: '3' },
-          { label: 'Heading 4', value: '4' },
-          { label: 'Heading 5', value: '5' },
-          { label: 'Heading 6', value: '6' }
+          { label: 'معمولی', value: '' },
+          { label: 'سرعنوان ۱', value: '1' },
+          { label: 'سرعنوان ۲', value: '2' },
+          { label: 'سرعنوان ۳', value: '3' },
+          { label: 'سرعنوان ۴', value: '4' },
+          { label: 'سرعنوان ۵', value: '5' },
+          { label: 'سرعنوان ۶', value: '6' }
         ]
       }
     ]
